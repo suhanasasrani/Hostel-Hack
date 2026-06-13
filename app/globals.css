@@ -1,0 +1,217 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: 'Space Grotesk', var(--font-space-grotesk), sans-serif;
+  --font-sans: 'Plus Jakarta Sans', var(--font-plus-jakarta), sans-serif;
+  --font-mono: 'JetBrains Mono', var(--font-jetbrains-mono), monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  color-scheme: light;
+  --background: #F5F3F0;
+  --foreground: #2D2520;
+  --card: #FFFFFF;
+  --card-foreground: #2D2520;
+  --popover: #FFFFFF;
+  --popover-foreground: #2D2520;
+  --primary: #2D2520;
+  --primary-foreground: #F5F3F0;
+  --secondary: #C97D5C;
+  --secondary-foreground: #FFFFFF;
+  --muted: #E8E4DF;
+  --muted-foreground: #6B5F54;
+  --accent: #8B7355;
+  --accent-foreground: #FFFFFF;
+  --destructive: #D65A4A;
+  --border: #2D2520;
+  --input: #FFFFFF;
+  --ring: #C97D5C;
+  --chart-1: #C97D5C;
+  --chart-2: #8B7355;
+  --chart-3: #6BCB77;
+  --chart-4: #D65A4A;
+  --chart-5: #2D2520;
+  --radius: 0px;
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #2D2520;
+  --sidebar-primary: #C97D5C;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #8B7355;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #2D2520;
+  --sidebar-ring: #C97D5C;
+}
+
+
+
+@layer base {
+  * {
+    @apply outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading font-bold;
+  }
+}
+
+@layer components {
+  /* Neo-Brutalist Border and Shadow Utilities */
+  .neo-border {
+    border: 4px solid #111111;
+  }
+  
+  .neo-shadow {
+    box-shadow: 8px 8px 0 #111111;
+  }
+  
+  .neo-shadow-lg {
+    box-shadow: 12px 12px 0 #111111;
+  }
+  
+  .neo-card {
+    border: 4px solid #111111;
+    box-shadow: 8px 8px 0 #111111;
+    background-color: white;
+    padding: 1.5rem;
+    transition: all 200ms;
+  }
+  
+  .neo-card:hover {
+    box-shadow: 12px 12px 0 #111111;
+  }
+  
+  .neo-button {
+    border: 4px solid #111111;
+    box-shadow: 8px 8px 0 #111111;
+    font-weight: bold;
+    padding: 0.75rem 1.5rem;
+    transition: all 150ms;
+    cursor: pointer;
+  }
+  
+  .neo-button:hover {
+    box-shadow: 12px 12px 0 #111111;
+  }
+  
+  .neo-button:active {
+    box-shadow: none;
+  }
+  
+  .neo-button-primary {
+    border: 4px solid #111111;
+    box-shadow: 8px 8px 0 #111111;
+    font-weight: bold;
+    padding: 0.75rem 1.5rem;
+    transition: all 150ms;
+    background-color: black;
+    color: white;
+  }
+  
+  .neo-button-primary:hover {
+    background-color: #1a1a1a;
+    box-shadow: 12px 12px 0 #111111;
+  }
+  
+  .neo-button-primary:active {
+    box-shadow: none;
+  }
+  
+  .neo-button-secondary {
+    border: 4px solid #111111;
+    box-shadow: 8px 8px 0 #111111;
+    font-weight: bold;
+    padding: 0.75rem 1.5rem;
+    transition: all 150ms;
+    background-color: #FFD93D;
+    color: black;
+  }
+  
+  .neo-button-secondary:hover {
+    background-color: #FFEB7C;
+    box-shadow: 12px 12px 0 #111111;
+  }
+  
+  .neo-button-secondary:active {
+    box-shadow: none;
+  }
+  
+  .neo-button-outline {
+    border: 4px solid #111111;
+    box-shadow: 8px 8px 0 #111111;
+    font-weight: bold;
+    padding: 0.75rem 1.5rem;
+    transition: all 150ms;
+    background-color: white;
+    color: black;
+  }
+  
+  .neo-button-outline:hover {
+    background-color: #f5f5f5;
+    box-shadow: 12px 12px 0 #111111;
+  }
+  
+  .neo-button-outline:active {
+    box-shadow: none;
+  }
+  
+  .neo-input {
+    border: 4px solid #111111;
+    width: 100%;
+    padding: 0.5rem 1rem;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    transition: box-shadow 200ms;
+  }
+  
+  .neo-input:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px #4D96FF;
+  }
+}
