@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { motion } from 'framer-motion'
 import { AlertCircle, Calendar, Users, Home, TrendingUp, UtensilsCrossed } from 'lucide-react'
@@ -43,7 +43,7 @@ export default function StudentDashboard() {
         className="neo-card bg-gradient-to-r from-blue-100 to-slate-100 border-4 border-black"
       >
         <div>
-          <h1 className="text-4xl md:text-5xl font-heading font-black">Welcome back, Aryan</h1>
+          <h1 className="text-4xl md:dashboard-heading font-heading font-black">Welcome back, Aryan</h1>
           <p className="text-sm font-bold text-gray-700 mt-1">Room 301-A  Floor 3  Status: Active</p>
         </div>
       </motion.div>

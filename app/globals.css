@@ -90,11 +90,11 @@
   * {
     @apply outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
-    @apply font-sans;
+    @apply font-sans overflow-x-hidden;
+  }
+  body {
+    @apply bg-background text-foreground overflow-x-hidden;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading font-bold;
@@ -119,8 +119,14 @@
     border: 4px solid #111111;
     box-shadow: 8px 8px 0 #111111;
     background-color: white;
-    padding: 1.5rem;
+    padding: 1rem;
     transition: all 200ms;
+  }
+
+  @media (min-width: 768px) {
+    .neo-card {
+      padding: 1.5rem;
+    }
   }
   
   .neo-card:hover {
@@ -199,6 +205,25 @@
   
   .neo-button-outline:active {
     box-shadow: none;
+  }
+
+  .dashboard-heading {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .dashboard-heading {
+      font-size: 2.25rem;
+      line-height: 2.5rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .dashboard-heading {
+      font-size: 3rem;
+      line-height: 1;
+    }
   }
   
   .neo-input {

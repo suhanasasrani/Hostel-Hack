@@ -21,7 +21,10 @@ import {
   MessageSquare,
   Zap,
   ChevronDown,
+  Menu,
+  X,
 } from 'lucide-react'
+import { clearSession } from '@/lib/logout'
 
 const roleMenus = {
   admin: [
@@ -65,57 +68,83 @@ export default function DashboardLayout({
   const pathname = usePathname()
   const [userRole, setUserRole] = useState<string | null>(null)
   const [userEmail, setUserEmail] = useState<string | null>(null)
+  const [authReady, setAuthReady] = useState(false)
   const [showMenu, setShowMenu] = useState(false)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
   useEffect(() => {
     const role = localStorage.getItem('userRole')
     const email = localStorage.getItem('userEmail')
     if (!role) {
-      router.push('/login')
+      router.replace('/login')
       return
     }
     setUserRole(role)
     setUserEmail(email)
+    setAuthReady(true)
   }, [router])
 
   const handleLogout = () => {
-    localStorage.removeItem('userRole')
-    localStorage.removeItem('userEmail')
+    clearSession()
     router.push('/login')
+  }
+
+  if (!authReady) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <p className="text-sm font-bold text-gray-500">Loading…</p>
+      </div>
+    )
   }
 
   if (!userRole) return null
 
-  // Admin and warden have their own built-in Sidebar + Topbar  pass through directly
-  if (userRole === 'admin' || userRole === 'warden') {
+  if (userRole === 'admin' || userRole === 'warden' || userRole === 'student') {
     return <div className="min-h-screen bg-background">{children}</div>
   }
 
   const menuItems = roleMenus[userRole as keyof typeof roleMenus] || []
 
+  const navigate = (href: string) => {
+    router.push(href)
+    setShowMenu(false)
+    setMobileNavOpen(false)
+  }
+
   return (
-    <div className="flex flex-col h-screen bg-background">
-      {/* Top Navigation Bar */}
+    <div className="flex h-screen min-w-0 flex-col bg-background">
       <motion.header
         initial={{ y: -80 }}
         animate={{ y: 0 }}
-        className="neo-border border-b bg-white sticky top-0 z-50"
+        className="sticky top-0 z-50 border-b bg-white neo-border"
       >
-        <div className="px-6 py-4 flex items-center justify-between">
-          {/* Logo */}
-          <motion.div whileHover={{ scale: 1.02 }} className="flex items-center gap-2 cursor-pointer" onClick={() => router.push(`/dashboard/${userRole}`)}>
-            <div className="text-2xl font-heading font-black text-gray-900">HOSTELOS</div>
-          </motion.div>
+        <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-6 md:py-4">
+          <div className="flex min-w-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              className="neo-border bg-white p-2 hover:bg-gray-50 lg:hidden"
+              aria-label="Open navigation"
+            >
+              <Menu size={18} />
+            </button>
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              className="cursor-pointer truncate text-xl font-heading font-black text-gray-900 md:text-2xl"
+              onClick={() => router.push(`/dashboard/${userRole}`)}
+            >
+              HOSTELOS
+            </motion.div>
+          </div>
 
-          {/* Center Navigation - Horizontal Menu */}
-          <nav className="hidden lg:flex items-center gap-1 flex-1 ml-12">
+          <nav className="ml-4 hidden flex-1 items-center gap-1 lg:flex">
             {menuItems.slice(0, 6).map((item) => {
               const Icon = item.icon
               const isActive = pathname === item.href
               return (
                 <motion.button
                   key={item.label}
-                  onClick={() => router.push(item.href)}
+                  onClick={() => navigate(item.href)}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   className={`flex items-center gap-2 px-3 py-2 text-xs font-bold transition-all ${
@@ -129,8 +158,7 @@ export default function DashboardLayout({
                 </motion.button>
               )
             })}
-            
-            {/* More Menu Dropdown */}
+
             {menuItems.length > 6 && (
               <div className="relative">
                 <motion.button
@@ -147,7 +175,7 @@ export default function DashboardLayout({
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
-                    className="absolute top-full right-0 mt-2 bg-white neo-border z-50 min-w-max"
+                    className="absolute top-full right-0 z-50 mt-2 min-w-max bg-white neo-border"
                   >
                     {menuItems.slice(6).map((item) => {
                       const Icon = item.icon
@@ -155,12 +183,9 @@ export default function DashboardLayout({
                       return (
                         <motion.button
                           key={item.label}
-                          onClick={() => {
-                            router.push(item.href)
-                            setShowMenu(false)
-                          }}
+                          onClick={() => navigate(item.href)}
                           whileHover={{ scale: 1.02 }}
-                          className={`w-full flex items-center gap-3 px-4 py-2 text-sm font-bold neo-border border-t first:border-t-0 transition-all ${
+                          className={`flex w-full items-center gap-3 border-t px-4 py-2 text-sm font-bold transition-all first:border-t-0 neo-border ${
                             isActive
                               ? 'bg-gray-100 text-gray-900'
                               : 'text-gray-700 hover:bg-gray-50'
@@ -177,16 +202,15 @@ export default function DashboardLayout({
             )}
           </nav>
 
-          {/* Right Side - User & Logout */}
-          <div className="flex items-center gap-4">
-            <div className="text-sm font-bold text-gray-700 hidden sm:block">
+          <div className="flex shrink-0 items-center gap-2 md:gap-4">
+            <div className="hidden max-w-[140px] truncate text-sm font-bold text-gray-700 sm:block md:max-w-none">
               {userEmail}
             </div>
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={handleLogout}
-              className="neo-button-primary flex items-center gap-2 px-4 py-2 text-sm font-bold"
+              className="neo-button-primary flex items-center gap-2 px-3 py-2 text-sm font-bold md:px-4"
             >
               <LogOut size={16} />
               <span className="hidden sm:inline">Logout</span>
@@ -195,20 +219,75 @@ export default function DashboardLayout({
         </div>
       </motion.header>
 
-      {/* Main Content */}
-      <main className="flex-1 overflow-auto bg-background p-6 md:p-8">
+      {mobileNavOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+          onClick={() => setMobileNavOpen(false)}
+          aria-hidden
+        />
+      )}
+
+      <aside
+        className={`fixed top-0 left-0 z-50 flex h-full w-72 max-w-[85vw] flex-col bg-white transition-transform duration-300 lg:hidden neo-border border-r ${
+          mobileNavOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="flex items-center justify-between border-b p-4 neo-border">
+          <span className="text-lg font-heading font-black">Menu</span>
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(false)}
+            className="neo-border p-1.5"
+            aria-label="Close navigation"
+          >
+            <X size={18} />
+          </button>
+        </div>
+        <nav className="flex-1 space-y-2 overflow-y-auto p-4">
+          {menuItems.map((item) => {
+            const Icon = item.icon
+            const isActive = pathname === item.href
+            return (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => navigate(item.href)}
+                className={`flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-bold transition-all neo-border ${
+                  isActive
+                    ? 'bg-yellow-300 text-black neo-shadow'
+                    : 'bg-white text-gray-700 hover:bg-gray-50'
+                }`}
+              >
+                <Icon size={18} />
+                <span>{item.label}</span>
+              </button>
+            )
+          })}
+        </nav>
+        <div className="border-t p-4 neo-border">
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="neo-button-outline flex w-full items-center justify-center gap-2"
+          >
+            <LogOut size={18} />
+            Logout
+          </button>
+        </div>
+      </aside>
+
+      <main className="flex-1 overflow-auto bg-background p-4 md:p-6 lg:p-8">
         {children}
       </main>
 
-      {/* Floating HostelBot Assistant */}
       <motion.button
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
-        className="fixed bottom-8 right-8 neo-button-primary rounded-full w-16 h-16 flex items-center justify-center z-40 shadow-2xl"
+        className="fixed bottom-6 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full neo-button-primary shadow-2xl md:bottom-8 md:right-8 md:h-16 md:w-16"
       >
-        <MessageCircle size={24} />
+        <MessageCircle size={22} />
       </motion.button>
     </div>
   )

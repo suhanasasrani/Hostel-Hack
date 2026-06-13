@@ -5,6 +5,7 @@ import { Calendar, CheckCircle2, AlertCircle, Clock, Home, Plane } from 'lucide-
 import { useEffect, useMemo, useState } from 'react'
 import { getStudentLeaveRequests } from '@/lib/actions/leave-requests'
 import { useChildStudentId } from '@/lib/use-child-student-id'
+import { useSafeAsyncEffect } from '@/lib/use-safe-async-effect'
 import { formatLeaveStatus, formatDate, daysBetween } from '@/lib/format-request'
 
 type LeaveItem = {
@@ -23,27 +24,28 @@ export default function LeavesPage() {
   const [leaves, setLeaves] = useState<LeaveItem[]>([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    getStudentLeaveRequests(childId).then((res) => {
-      if (res.success && res.data) {
-        setLeaves(
-          res.data.map((raw) => {
-            const r = raw as Record<string, unknown>
-            return {
-              id: String(r.id),
-              fromDate: formatDate(String(r.from_date)),
-              toDate: formatDate(String(r.to_date)),
-              reason: String(r.reason ?? ''),
-              days: daysBetween(String(r.from_date), String(r.to_date)),
-              status: formatLeaveStatus(String(r.status)),
-              travelDetails: String(r.destination ?? '—'),
-              appliedDate: formatDate(String(r.created_at)),
-            }
-          })
-        )
-      }
-      setLoading(false)
-    })
+  useSafeAsyncEffect(async (isActive) => {
+    if (!childId) return
+    const res = await getStudentLeaveRequests(childId)
+    if (!isActive()) return
+    if (res.success && res.data) {
+      setLeaves(
+        res.data.map((raw) => {
+          const r = raw as Record<string, unknown>
+          return {
+            id: String(r.id),
+            fromDate: formatDate(String(r.from_date)),
+            toDate: formatDate(String(r.to_date)),
+            reason: String(r.reason ?? ''),
+            days: daysBetween(String(r.from_date), String(r.to_date)),
+            status: formatLeaveStatus(String(r.status)),
+            travelDetails: String(r.destination ?? '—'),
+            appliedDate: formatDate(String(r.created_at)),
+          }
+        })
+      )
+    }
+    setLoading(false)
   }, [childId])
 
   const leaveStats = useMemo(() => ({
@@ -76,7 +78,7 @@ export default function LeavesPage() {
       {/* Page Header */}
       <motion.div variants={itemVariants} className="flex items-start justify-between">
         <div>
-          <h1 className="text-5xl font-heading font-black">Leave Requests</h1>
+          <h1 className="dashboard-heading font-heading font-black">Leave Requests</h1>
           <p className="text-gray-600 text-lg mt-2">Your child&apos;s leave requests from HostelOS</p>
         </div>
       </motion.div>

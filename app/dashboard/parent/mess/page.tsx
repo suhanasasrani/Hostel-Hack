@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { motion } from 'framer-motion'
 import { Utensils, Heart, TrendingUp, Users, Star, Calendar } from 'lucide-react'
@@ -77,7 +77,7 @@ export default function MessWellnessPage() {
     >
       {/* Page Header */}
       <motion.div variants={itemVariants}>
-        <h1 className="text-5xl font-heading font-black">Mess & Wellness</h1>
+        <h1 className="dashboard-heading font-heading font-black">Mess & Wellness</h1>
         <p className="text-gray-600 text-lg mt-2">Monitor meal participation and hostel wellness</p>
       </motion.div>
 

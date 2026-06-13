@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { motion } from 'framer-motion'
 import { TrendingUp, Calendar, Clock, CheckCircle2, LogOut, LogIn } from 'lucide-react'
@@ -67,7 +67,7 @@ export default function AttendancePage() {
     >
       {/* Page Header */}
       <motion.div variants={itemVariants}>
-        <h1 className="text-5xl font-heading font-black">Attendance & Hostel Activity</h1>
+        <h1 className="dashboard-heading font-heading font-black">Attendance & Hostel Activity</h1>
         <p className="text-gray-600 text-lg mt-2">Monitor entry/exit logs and hostel presence</p>
       </motion.div>
 

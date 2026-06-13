@@ -2,9 +2,10 @@
 
 import { motion } from 'framer-motion'
 import { AlertCircle, CheckCircle2, Clock, Upload } from 'lucide-react'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { submitComplaint, getStudentComplaints } from '@/lib/actions/complaints'
 import { useStudentId } from '@/lib/use-student-id'
+import { useSafeAsyncEffect } from '@/lib/use-safe-async-effect'
 import { formatComplaintStatus, formatDate, COMPLAINT_TIMELINE } from '@/lib/format-request'
 
 export default function ComplaintsPage() {
@@ -19,16 +20,20 @@ export default function ComplaintsPage() {
     priority: 'medium',
   })
 
-  useEffect(() => {
-    loadComplaints()
-  }, [studentId])
 
   const loadComplaints = async () => {
+    if (!studentId) return
     const result = await getStudentComplaints(studentId)
     if (result.success) {
       setComplaints(result.data || [])
     }
   }
+
+  useSafeAsyncEffect(async (isActive) => {
+    if (!studentId) return
+    await loadComplaints()
+    if (!isActive()) return
+  }, [studentId])
 
   const displayComplaints = complaints
 
@@ -42,7 +47,7 @@ export default function ComplaintsPage() {
     <div className="space-y-8">
       {/* Page Title */}
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-        <h1 className="text-5xl font-heading font-black mb-2 text-foreground">Complaints</h1>
+        <h1 className="dashboard-heading font-heading font-black mb-2 text-foreground">Complaints</h1>
         <p className="text-muted-foreground text-lg">Track and manage your complaints</p>
       </motion.div>
 

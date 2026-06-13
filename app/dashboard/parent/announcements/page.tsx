@@ -2,8 +2,9 @@
 
 import { motion } from 'framer-motion'
 import { Bell, Filter, Eye, EyeOff, Megaphone, Zap, AlertTriangle, Calendar } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { getAnnouncements } from '@/lib/actions/admin'
+import { useSafeAsyncEffect } from '@/lib/use-safe-async-effect'
 import { formatDate } from '@/lib/format-request'
 
 export default function AnnouncementsPage() {
@@ -14,24 +15,24 @@ export default function AnnouncementsPage() {
   >([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    getAnnouncements().then((res) => {
-      if (res.success && res.data) {
-        setAnnouncements(
-          res.data.map((a) => ({
-            id: a.id,
-            title: a.title,
-            category: /mess/i.test(a.title) ? 'mess' : /water|maintenance/i.test(a.title) ? 'maintenance' : 'hostel',
-            priority: a.priority === 'high' ? 'high' : 'normal',
-            date: formatDate(a.created_at),
-            time: new Date(a.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
-            read: false,
-            content: a.description,
-          }))
-        )
-      }
-      setLoading(false)
-    })
+  useSafeAsyncEffect(async (isActive) => {
+    const res = await getAnnouncements()
+    if (!isActive()) return
+    if (res.success && res.data) {
+      setAnnouncements(
+        res.data.map((a) => ({
+          id: a.id,
+          title: a.title,
+          category: /mess/i.test(a.title) ? 'mess' : /water|maintenance/i.test(a.title) ? 'maintenance' : 'hostel',
+          priority: a.priority === 'high' ? 'high' : 'normal',
+          date: formatDate(a.created_at),
+          time: new Date(a.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+          read: false,
+          content: a.description,
+        }))
+      )
+    }
+    setLoading(false)
   }, [])
 
   const filteredAnnouncements = useMemo(
@@ -72,7 +73,7 @@ export default function AnnouncementsPage() {
       <motion.div variants={itemVariants}>
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-5xl font-heading font-black">Announcements</h1>
+            <h1 className="dashboard-heading font-heading font-black">Announcements</h1>
             <p className="text-gray-600 text-lg mt-2">Stay updated with hostel news and notices</p>
           </div>
           {unreadCount > 0 && (

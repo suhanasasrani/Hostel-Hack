@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { motion } from 'framer-motion'
 import { MessageSquare, PhoneCall, Mail, Send, User, Clock, CheckCircle2, AlertCircle } from 'lucide-react'
@@ -98,7 +98,7 @@ export default function CommunicationPage() {
     >
       {/* Page Header */}
       <motion.div variants={itemVariants}>
-        <h1 className="text-5xl font-heading font-black">Communication Center</h1>
+        <h1 className="dashboard-heading font-heading font-black">Communication Center</h1>
         <p className="text-gray-600 text-lg mt-2">Connect with hostel staff and get support</p>
       </motion.div>
 

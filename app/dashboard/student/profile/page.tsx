@@ -64,7 +64,7 @@ export default function ProfilePage() {
         className="neo-card bg-gradient-to-r from-blue-100 to-slate-100 border-4 border-black flex items-center justify-between flex-wrap gap-4"
       >
         <div>
-          <h1 className="text-5xl font-heading font-black text-black">My Profile</h1>
+          <h1 className="dashboard-heading font-heading font-black text-black">My Profile</h1>
           <p className="text-sm font-bold text-gray-600 mt-1">
             {student.studentId} &nbsp;·&nbsp; {student.branch} &nbsp;·&nbsp; {student.year}
           </p>

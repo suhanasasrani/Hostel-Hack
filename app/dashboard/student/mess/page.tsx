@@ -58,7 +58,7 @@ export default function MessPortalPage() {
     <div className="space-y-8">
       {/* Page Title */}
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-5xl font-heading font-black mb-2">Mess Portal</h1>
+        <h1 className="dashboard-heading font-heading font-black mb-2">Mess Portal</h1>
         <p className="text-gray-600 text-lg">Track meals & stay informed</p>
       </motion.div>
 

@@ -1,11 +1,12 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import VisitorPassCard from '@/components/VisitorPassCard'
 import QRViewModal from '@/components/QRViewModal'
 import { submitVisitorRequest, getStudentVisitors } from '@/lib/actions/visitors'
 import { useStudentId } from '@/lib/use-student-id'
+import { useSafeAsyncEffect } from '@/lib/use-safe-async-effect'
 
 export default function VisitorRequestsPage() {
   const studentId = useStudentId()
@@ -23,16 +24,20 @@ export default function VisitorRequestsPage() {
     purpose: '',
   })
 
-  useEffect(() => {
-    loadVisitors()
-  }, [studentId])
 
   const loadVisitors = async () => {
+    if (!studentId) return
     const result = await getStudentVisitors(studentId)
     if (result.success) {
       setVisitorRequests(result.data || [])
     }
   }
+
+  useSafeAsyncEffect(async (isActive) => {
+    if (!studentId) return
+    await loadVisitors()
+    if (!isActive()) return
+  }, [studentId])
 
   const displayVisitors = visitorRequests
 
@@ -40,7 +45,7 @@ export default function VisitorRequestsPage() {
     <div className="space-y-8">
       {/* Page Title */}
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-        <h1 className="text-5xl font-heading font-black mb-2">Visitor Requests</h1>
+        <h1 className="dashboard-heading font-heading font-black mb-2">Visitor Requests</h1>
         <p className="text-gray-600 text-lg">Manage visitor approvals and passes</p>
       </motion.div>
 

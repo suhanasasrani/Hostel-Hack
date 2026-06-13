@@ -2,9 +2,10 @@
 
 import { motion } from 'framer-motion'
 import { MapPin, Phone, Mail, Home, Users, Calendar, AlertCircle, ArrowRight } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { getStudentProfile } from '@/lib/actions/admin'
 import { useChildStudentId } from '@/lib/use-child-student-id'
+import { useSafeAsyncEffect } from '@/lib/use-safe-async-effect'
 import { generateStudentProfilePDF } from '@/lib/pdf-utils'
 
 export default function StudentOverviewPage() {
@@ -31,28 +32,29 @@ export default function StudentOverviewPage() {
     blockIn: '15 Aug 2024',
   })
 
-  useEffect(() => {
-    getStudentProfile(childId).then((res) => {
-      if (res.success && res.data) {
-        const p = res.data
-        setStudentData({
-          name: p.name,
-          studentId: p.student_id,
-          photo: '',
-          email: p.email,
-          phone: p.phone,
-          branch: p.branch,
-          year: `${p.year}${p.year === 1 ? 'st' : p.year === 2 ? 'nd' : p.year === 3 ? 'rd' : 'th'} Year`,
-          cgpa: 8.4,
-          joinDate: '15 Aug 2024',
-        })
-        setHostelInfo((h) => ({
-          ...h,
-          hostel: `HostelOS Residency — Block ${p.hostel_block}`,
-          room: p.room_number,
-        }))
-      }
-    })
+  useSafeAsyncEffect(async (isActive) => {
+    if (!childId) return
+    const res = await getStudentProfile(childId)
+    if (!isActive()) return
+    if (res.success && res.data) {
+      const p = res.data
+      setStudentData({
+        name: p.name,
+        studentId: p.student_id,
+        photo: '',
+        email: p.email,
+        phone: p.phone,
+        branch: p.branch,
+        year: `${p.year}${p.year === 1 ? 'st' : p.year === 2 ? 'nd' : p.year === 3 ? 'rd' : 'th'} Year`,
+        cgpa: 8.4,
+        joinDate: '15 Aug 2024',
+      })
+      setHostelInfo((h) => ({
+        ...h,
+        hostel: `HostelOS Residency — Block ${p.hostel_block}`,
+        room: p.room_number,
+      }))
+    }
   }, [childId])
 
   const roommateData = {
@@ -121,7 +123,7 @@ export default function StudentOverviewPage() {
     >
       {/* Page Header */}
       <motion.div variants={itemVariants}>
-        <h1 className="text-5xl font-heading font-black">Student Overview</h1>
+        <h1 className="dashboard-heading font-heading font-black">Student Overview</h1>
         <p className="text-gray-600 text-lg mt-2">Complete student profile and hostel information</p>
       </motion.div>
 

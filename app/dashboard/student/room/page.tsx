@@ -30,7 +30,7 @@ export default function MyRoomPage() {
   return (
     <div className="space-y-8">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-        <h1 className="text-5xl font-heading font-black mb-2">My Room</h1>
+        <h1 className="dashboard-heading font-heading font-black mb-2">My Room</h1>
         <p className="text-muted-foreground text-lg">Your allocated hostel room at HostelOS</p>
       </motion.div>
 

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { QrCode, RefreshCw, Clock, ShieldCheck, Copy } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
+import { useSafeAsyncEffect } from '@/lib/use-safe-async-effect'
 
 const STUDENT_ID = 'STU001'
 const DEFAULT_VALIDITY = 30
@@ -37,9 +38,29 @@ export default function StudentQRCard() {
     } finally { setGenerating(false) }
   }
 
-  useEffect(() => {
-    generate()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useSafeAsyncEffect(async (isActive) => {
+    setGenerating(true)
+    try {
+      const res = await fetch('/api/qr/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ studentId: STUDENT_ID, purpose: 'General Entry/Exit', validityMinutes: DEFAULT_VALIDITY }),
+      })
+      if (!isActive()) return
+      const data = await res.json()
+      if (data.token) {
+        setQrToken(data.token)
+        setExpiresAt(data.expiresAt)
+        setStudentName(data.studentName)
+        setCountdown(DEFAULT_VALIDITY * 60)
+      }
+    } catch {
+      if (!isActive()) return
+      setQrToken('MOCK_QR_TOKEN_DEMO_STUDENT_ARYAN')
+      setCountdown(DEFAULT_VALIDITY * 60)
+    } finally {
+      if (isActive()) setGenerating(false)
+    }
   }, [])
 
   useEffect(() => {

@@ -54,7 +54,7 @@ export default function FeesAndBillsPage() {
     <div className="space-y-8">
       {/* Page Title */}
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-        <h1 className="text-5xl font-heading font-black mb-2 text-foreground">Fees & Bills</h1>
+        <h1 className="dashboard-heading font-heading font-black mb-2 text-foreground">Fees & Bills</h1>
         <p className="text-muted-foreground text-lg">View and manage your billing information</p>
       </motion.div>
 

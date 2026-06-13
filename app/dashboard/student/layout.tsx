@@ -1,36 +1,43 @@
 'use client'
 
+import { useState } from 'react'
 import StudentSidebar from '@/components/StudentSidebar'
 import { motion } from 'framer-motion'
-import { Bell, User } from 'lucide-react'
+import { Bell, Menu, User } from 'lucide-react'
 
 export default function StudentLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  return (
-    <div className="flex bg-background min-h-screen">
-      {/* Sidebar */}
-      <StudentSidebar />
+  const [sidebarOpen, setSidebarOpen] = useState(false)
 
-      {/* Main Content */}
-      <main className="flex-1 overflow-auto">
-        {/* Top Navigation */}
-        <nav className="sticky top-0 z-40 bg-white neo-border border-b flex items-center justify-between px-8 py-4">
-          <div></div>
-          <div className="flex items-center gap-6">
-            <button className="neo-border p-2 bg-white hover:bg-gray-50 neo-shadow">
+  return (
+    <div className="flex min-h-screen min-w-0 bg-background">
+      <StudentSidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
+
+      <main className="min-w-0 flex-1 overflow-auto md:ml-64">
+        <nav className="sticky top-0 z-30 flex items-center justify-between border-b bg-white px-4 py-3 neo-border md:px-8 md:py-4">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            className="neo-border bg-white p-2 hover:bg-gray-50 neo-shadow md:hidden"
+            aria-label="Open menu"
+          >
+            <Menu size={20} />
+          </button>
+          <div className="hidden md:block" />
+          <div className="flex items-center gap-3 md:gap-6">
+            <button type="button" className="neo-border bg-white p-2 hover:bg-gray-50 neo-shadow">
               <Bell size={20} />
             </button>
-            <button className="neo-border p-2 bg-white hover:bg-gray-50 neo-shadow">
+            <button type="button" className="neo-border bg-white p-2 hover:bg-gray-50 neo-shadow">
               <User size={20} />
             </button>
           </div>
         </nav>
 
-        {/* Page Content */}
-        <div className="p-8">
+        <div className="p-4 md:p-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

@@ -3,18 +3,22 @@
 import { useEffect, useState } from 'react'
 import { CHILD_STUDENT_ID_KEY, DEMO_STUDENT_ID } from '@/lib/constants'
 
+function readChildStudentId() {
+  if (typeof window === 'undefined') return DEMO_STUDENT_ID
+  return localStorage.getItem(CHILD_STUDENT_ID_KEY) || DEMO_STUDENT_ID
+}
+
+/** Returns null until client session is read — wait before fetching. */
 export function useChildStudentId() {
-  const [childId, setChildId] = useState(DEMO_STUDENT_ID)
+  const [childId, setChildId] = useState<string | null>(null)
 
   useEffect(() => {
-    const stored = localStorage.getItem(CHILD_STUDENT_ID_KEY)
-    if (stored) setChildId(stored)
+    setChildId(readChildStudentId())
   }, [])
 
   return childId
 }
 
 export function getChildStudentIdFromStorage(): string {
-  if (typeof window === 'undefined') return DEMO_STUDENT_ID
-  return localStorage.getItem(CHILD_STUDENT_ID_KEY) || DEMO_STUDENT_ID
+  return readChildStudentId()
 }

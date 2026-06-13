@@ -2,9 +2,10 @@
 
 import { motion } from 'framer-motion'
 import { AlertCircle, CheckCircle2, Clock, TrendingUp } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { getStudentComplaints } from '@/lib/actions/complaints'
 import { useChildStudentId } from '@/lib/use-child-student-id'
+import { useSafeAsyncEffect } from '@/lib/use-safe-async-effect'
 import { formatComplaintStatus, formatDate, COMPLAINT_TIMELINE } from '@/lib/format-request'
 
 type ComplaintItem = {
@@ -47,13 +48,14 @@ export default function ComplaintsPage() {
   const [complaints, setComplaints] = useState<ComplaintItem[]>([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    getStudentComplaints(childId).then((res) => {
-      if (res.success && res.data) {
-        setComplaints(res.data.map((r) => mapComplaint(r as Record<string, unknown>)))
-      }
-      setLoading(false)
-    })
+  useSafeAsyncEffect(async (isActive) => {
+    if (!childId) return
+    const res = await getStudentComplaints(childId)
+    if (!isActive()) return
+    if (res.success && res.data) {
+      setComplaints(res.data.map((r) => mapComplaint(r as Record<string, unknown>)))
+    }
+    setLoading(false)
   }, [childId])
 
   const complaintStats = useMemo(() => ({
@@ -86,7 +88,7 @@ export default function ComplaintsPage() {
       {/* Page Header */}
       <motion.div variants={itemVariants} className="flex items-start justify-between">
         <div>
-          <h1 className="text-5xl font-heading font-black">Complaints Tracking</h1>
+          <h1 className="dashboard-heading font-heading font-black">Complaints Tracking</h1>
           <p className="text-gray-600 text-lg mt-2">Your child&apos;s hostel complaints from HostelOS</p>
         </div>
       </motion.div>

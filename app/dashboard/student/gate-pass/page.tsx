@@ -4,29 +4,30 @@ import { motion } from 'framer-motion'
 import { QRCodeSVG } from 'qrcode.react'
 import html2canvas from 'html2canvas'
 import { Download, CheckCircle2, Eye } from 'lucide-react'
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useState } from 'react'
 import { getStudentGatePasses } from '@/lib/actions/visitors'
-import { DEMO_STUDENT_ID, STUDENT_ID_KEY } from '@/lib/constants'
+import { useStudentId } from '@/lib/use-student-id'
+import { useSafeAsyncEffect } from '@/lib/use-safe-async-effect'
 
 export default function DigitalGatePassPage() {
+  const studentId = useStudentId()
   const [showQRModal, setShowQRModal] = useState(false)
   const [gatePassesData, setGatePassesData] = useState<any[]>([])
   const passRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    loadGatePasses()
-  }, [])
-
   const loadGatePasses = async () => {
-    const studentId =
-      typeof window !== 'undefined'
-        ? localStorage.getItem(STUDENT_ID_KEY) || DEMO_STUDENT_ID
-        : DEMO_STUDENT_ID
+    if (!studentId) return
     const result = await getStudentGatePasses(studentId)
     if (result.success) {
       setGatePassesData(result.data || [])
     }
   }
+
+  useSafeAsyncEffect(async (isActive) => {
+    if (!studentId) return
+    await loadGatePasses()
+    if (!isActive()) return
+  }, [studentId])
 
   const studentData = {
     name: 'Amit Sharma',
@@ -73,7 +74,7 @@ export default function DigitalGatePassPage() {
     <div className="space-y-8">
       {/* Page Title */}
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-        <h1 className="text-5xl font-heading font-black mb-2">Digital Gate Pass</h1>
+        <h1 className="dashboard-heading font-heading font-black mb-2">Digital Gate Pass</h1>
         <p className="text-gray-600 text-lg">Your hostel identification and entry pass</p>
       </motion.div>
 

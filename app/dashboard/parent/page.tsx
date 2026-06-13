@@ -15,9 +15,10 @@ import {
   Heart,
   ArrowRight,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { getParentDashboardSummary } from '@/lib/actions/admin'
 import { useChildStudentId } from '@/lib/use-child-student-id'
+import { useSafeAsyncEffect } from '@/lib/use-safe-async-effect'
 
 export default function ParentDashboard() {
   const [selectedMetric, setSelectedMetric] = useState('attendance')
@@ -43,27 +44,28 @@ export default function ParentDashboard() {
     leaveStatus: 'Pending — Family function (14–16 Jun)',
   })
 
-  useEffect(() => {
-    getParentDashboardSummary(childId).then((res) => {
-      if (res.success && res.data?.profile) {
-        const p = res.data.profile
-        setStudentData({
-          name: p.name,
-          studentId: p.student_id,
-          photo: '',
-          room: p.room_number,
-          block: `Block ${p.hostel_block}`,
-          year: `${p.year}${p.year === 1 ? 'st' : p.year === 2 ? 'nd' : p.year === 3 ? 'rd' : 'th'} Year`,
-          branch: p.branch,
-        })
-        setStatusData((s) => ({
-          ...s,
-          activeComplaints: res.data!.activeComplaints,
-          leaveStatus: res.data!.pendingLeave,
-          feeStatus: res.data!.feeStatus,
-        }))
-      }
-    })
+  useSafeAsyncEffect(async (isActive) => {
+    if (!childId) return
+    const res = await getParentDashboardSummary(childId)
+    if (!isActive()) return
+    if (res.success && res.data?.profile) {
+      const p = res.data.profile
+      setStudentData({
+        name: p.name,
+        studentId: p.student_id,
+        photo: '',
+        room: p.room_number,
+        block: `Block ${p.hostel_block}`,
+        year: `${p.year}${p.year === 1 ? 'st' : p.year === 2 ? 'nd' : p.year === 3 ? 'rd' : 'th'} Year`,
+        branch: p.branch,
+      })
+      setStatusData((s) => ({
+        ...s,
+        activeComplaints: res.data!.activeComplaints,
+        leaveStatus: res.data!.pendingLeave,
+        feeStatus: res.data!.feeStatus,
+      }))
+    }
   }, [childId])
 
   const todaySummary = [
@@ -102,7 +104,7 @@ export default function ParentDashboard() {
     >
       {/* Page Header */}
       <motion.div variants={itemVariants}>
-        <h1 className="text-5xl font-heading font-black">Parent Portal</h1>
+        <h1 className="dashboard-heading font-heading font-black">Parent Portal</h1>
         <p className="text-gray-600 text-lg mt-2">Monitor your child&apos;s hostel life with transparency and care</p>
       </motion.div>
 

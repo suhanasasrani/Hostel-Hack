@@ -129,7 +129,7 @@ export default function LandingPage() {
       </nav>
 
       {/* ══ HERO ════════════════════════════════════════════════ */}
-      <section ref={heroRef} className="relative px-6 md:px-12 pt-20 pb-0 max-w-7xl mx-auto overflow-hidden">
+      <section ref={heroRef} className="relative mx-auto max-w-7xl overflow-hidden px-4 pt-12 pb-0 sm:px-6 md:px-12 md:pt-20">
         <motion.div style={{ y: heroY }}>
 
           {/* Badge */}
@@ -193,7 +193,7 @@ export default function LandingPage() {
             </div>
 
             {/* fake dashboard preview */}
-            <div className="bg-[#F5F3F0] grid grid-cols-4 min-h-[340px]">
+            <div className="hidden min-h-[280px] bg-[#F5F3F0] md:grid md:grid-cols-4">
               {/* sidebar */}
               <div className="col-span-1 bg-white border-r-4 border-black p-4 flex flex-col gap-3">
                 <div className="font-heading font-black text-lg mb-2">HOSTELOS</div>

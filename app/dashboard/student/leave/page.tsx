@@ -2,9 +2,10 @@
 
 import { motion } from 'framer-motion'
 import { Calendar, CheckCircle2, Clock } from 'lucide-react'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { submitLeaveRequest, getStudentLeaveRequests } from '@/lib/actions/leave-requests'
 import { useStudentId } from '@/lib/use-student-id'
+import { useSafeAsyncEffect } from '@/lib/use-safe-async-effect'
 import { formatLeaveStatus, formatDate, daysBetween } from '@/lib/format-request'
 
 export default function LeaveRequestsPage() {
@@ -20,16 +21,20 @@ export default function LeaveRequestsPage() {
     emergencyContact: '',
   })
 
-  useEffect(() => {
-    loadLeaveRequests()
-  }, [studentId])
 
   const loadLeaveRequests = async () => {
+    if (!studentId) return
     const result = await getStudentLeaveRequests(studentId)
     if (result.success) {
       setLeaveHistory(result.data || [])
     }
   }
+
+  useSafeAsyncEffect(async (isActive) => {
+    if (!studentId) return
+    await loadLeaveRequests()
+    if (!isActive()) return
+  }, [studentId])
 
   const displayHistory = leaveHistory
 
@@ -37,7 +42,7 @@ export default function LeaveRequestsPage() {
     <div className="space-y-8">
       {/* Page Title */}
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-        <h1 className="text-5xl font-heading font-black mb-2 text-foreground">Leave Requests</h1>
+        <h1 className="dashboard-heading font-heading font-black mb-2 text-foreground">Leave Requests</h1>
         <p className="text-muted-foreground text-lg">Manage your hostel leave approvals</p>
       </motion.div>
 

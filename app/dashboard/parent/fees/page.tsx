@@ -2,10 +2,11 @@
 
 import { motion } from 'framer-motion'
 import { DollarSign, Download, CreditCard, AlertCircle, CheckCircle2, Zap } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { getStudentFees } from '@/lib/actions/admin'
 import { getStudentProfile } from '@/lib/actions/admin'
 import { useChildStudentId } from '@/lib/use-child-student-id'
+import { useSafeAsyncEffect } from '@/lib/use-safe-async-effect'
 import { generateFeeInvoicePDF } from '@/lib/pdf-utils'
 import { formatDate } from '@/lib/format-request'
 
@@ -27,17 +28,18 @@ export default function FeesPage() {
   const [room, setRoom] = useState('101')
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    Promise.all([getStudentFees(childId), getStudentProfile(childId)]).then(([fees, profile]) => {
-      if (fees.success && fees.data?.[0]) {
-        setFeeRow(fees.data[0] as typeof feeRow)
-      }
-      if (profile.success && profile.data) {
-        setStudentName(profile.data.name)
-        setRoom(profile.data.room_number)
-      }
-      setLoading(false)
-    })
+  useSafeAsyncEffect(async (isActive) => {
+    if (!childId) return
+    const [fees, profile] = await Promise.all([getStudentFees(childId), getStudentProfile(childId)])
+    if (!isActive()) return
+    if (fees.success && fees.data?.[0]) {
+      setFeeRow(fees.data[0] as typeof feeRow)
+    }
+    if (profile.success && profile.data) {
+      setStudentName(profile.data.name)
+      setRoom(profile.data.room_number)
+    }
+    setLoading(false)
   }, [childId])
 
   const feesSummary = useMemo(() => {
@@ -128,7 +130,7 @@ export default function FeesPage() {
     >
       {/* Page Header */}
       <motion.div variants={itemVariants}>
-        <h1 className="text-5xl font-heading font-black">Fees & Payments</h1>
+        <h1 className="dashboard-heading font-heading font-black">Fees & Payments</h1>
         <p className="text-gray-600 text-lg mt-2">Manage and track hostel fee payments</p>
       </motion.div>
 

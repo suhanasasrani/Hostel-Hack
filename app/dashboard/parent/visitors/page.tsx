@@ -2,9 +2,10 @@
 
 import { motion } from 'framer-motion'
 import { Users, Calendar, CheckCircle2, Clock, User, Phone } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { getStudentVisitors } from '@/lib/actions/visitors'
 import { useChildStudentId } from '@/lib/use-child-student-id'
+import { useSafeAsyncEffect } from '@/lib/use-safe-async-effect'
 import { formatVisitorStatus, formatDate } from '@/lib/format-request'
 
 type VisitorItem = {
@@ -22,27 +23,28 @@ export default function VisitorsPage() {
   const [visitors, setVisitors] = useState<VisitorItem[]>([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    getStudentVisitors(childId).then((res) => {
-      if (res.success && res.data) {
-        setVisitors(
-          res.data.map((raw) => {
-            const r = raw as Record<string, unknown>
-            const st = formatVisitorStatus(String(r.status))
-            return {
-              id: String(r.id),
-              name: String(r.visitor_name ?? ''),
-              relation: String(r.relation ?? ''),
-              date: formatDate(String(r.visit_date)),
-              time: String(r.time_slot ?? 'TBD'),
-              status: st === 'Visited' ? 'Completed' : st,
-              purpose: String(r.purpose ?? ''),
-            }
-          })
-        )
-      }
-      setLoading(false)
-    })
+  useSafeAsyncEffect(async (isActive) => {
+    if (!childId) return
+    const res = await getStudentVisitors(childId)
+    if (!isActive()) return
+    if (res.success && res.data) {
+      setVisitors(
+        res.data.map((raw) => {
+          const r = raw as Record<string, unknown>
+          const st = formatVisitorStatus(String(r.status))
+          return {
+            id: String(r.id),
+            name: String(r.visitor_name ?? ''),
+            relation: String(r.relation ?? ''),
+            date: formatDate(String(r.visit_date)),
+            time: String(r.time_slot ?? 'TBD'),
+            status: st === 'Visited' ? 'Completed' : st,
+            purpose: String(r.purpose ?? ''),
+          }
+        })
+      )
+    }
+    setLoading(false)
   }, [childId])
 
   const visitorStats = useMemo(() => ({
@@ -75,7 +77,7 @@ export default function VisitorsPage() {
       {/* Page Header */}
       <motion.div variants={itemVariants} className="flex items-start justify-between">
         <div>
-          <h1 className="text-5xl font-heading font-black">Visitor History</h1>
+          <h1 className="dashboard-heading font-heading font-black">Visitor History</h1>
           <p className="text-gray-600 text-lg mt-2">Visitor passes for your child</p>
         </div>
       </motion.div>
