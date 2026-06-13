@@ -5,7 +5,7 @@ import {
   ArrowRight, Building2, Users, ShieldCheck, User,
   Zap, MessageSquare, DollarSign, MapPin, AlertCircle, QrCode,
   BarChart3, Wifi, Lock, Brain, Star, ChevronDown,
-  Home, Coffee, CalendarCheck, FileText, Bell
+  Home, Coffee, CalendarCheck, FileText, Bell, Menu, X
 } from 'lucide-react'
 import Link from 'next/link'
 import { useRef, useState } from 'react'
@@ -84,6 +84,7 @@ const TESTIMONIALS = [
 
 export default function LandingPage() {
   const [activePortal, setActivePortal] = useState(0)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const heroRef = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] })
   const heroY = useTransform(scrollYProgress, [0, 1], ['0%', '20%'])
@@ -92,41 +93,66 @@ export default function LandingPage() {
     <div className="min-h-screen bg-[#F5F3F0] overflow-x-hidden font-sans">
 
       {/* ══ NAVBAR ══════════════════════════════════════════════ */}
-      <nav className="sticky top-0 z-50 bg-white border-b-4 border-black shadow-[0_4px_0_#111] flex items-center justify-between px-6 md:px-12 py-4">
+      <nav className="sticky top-0 z-50 flex items-center justify-between border-b-4 border-black bg-white px-4 py-4 shadow-[0_4px_0_#111] md:px-12">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-black flex items-center justify-center border-2 border-black">
+          <div className="flex h-10 w-10 items-center justify-center border-2 border-black bg-black">
             <Building2 size={22} className="text-yellow-300" />
           </div>
-          <span className="text-2xl font-heading font-black tracking-tight">HOSTELOS</span>
+          <span className="font-heading text-xl font-black tracking-tight md:text-2xl">HOSTELOS</span>
         </div>
 
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden items-center gap-8 md:flex">
           {['Features', 'Portals', 'Stats', 'Testimonials'].map(item => (
             <a
               key={item}
               href={`#${item.toLowerCase()}`}
-              className="font-bold text-sm text-gray-600 hover:text-black transition-colors"
+              className="text-sm font-bold text-gray-600 transition-colors hover:text-black"
             >
               {item}
             </a>
           ))}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 md:gap-3">
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(!mobileNavOpen)}
+            className="border-4 border-black bg-white p-2 shadow-[2px_2px_0_#111] md:hidden"
+            aria-label="Toggle menu"
+          >
+            {mobileNavOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
           <Link
             href="/login"
-            className="hidden sm:block font-bold text-sm px-4 py-2 border-4 border-black bg-white hover:bg-gray-50 shadow-[3px_3px_0_#111] hover:shadow-[5px_5px_0_#111] transition-all"
+            className="border-4 border-black bg-white px-3 py-2 text-xs font-bold shadow-[3px_3px_0_#111] transition-all hover:bg-gray-50 hover:shadow-[5px_5px_0_#111] sm:px-4 sm:text-sm"
           >
             Log In
           </Link>
           <Link
             href="/login"
-            className="font-bold text-sm px-5 py-2.5 border-4 border-black bg-yellow-300 text-black shadow-[4px_4px_0_#111] hover:shadow-[6px_6px_0_#111] hover:bg-yellow-200 transition-all"
+            className="border-4 border-black bg-yellow-300 px-4 py-2 text-xs font-bold text-black shadow-[4px_4px_0_#111] transition-all hover:bg-yellow-200 hover:shadow-[6px_6px_0_#111] sm:px-5 sm:py-2.5 sm:text-sm"
           >
-            Get Started <ArrowRight className="inline ml-1" size={15} />
+            Get Started <ArrowRight className="ml-1 inline" size={15} />
           </Link>
         </div>
       </nav>
+
+      {mobileNavOpen && (
+        <div className="sticky top-[73px] z-40 border-b-4 border-black bg-white px-4 py-4 shadow-[0_4px_0_#111] md:hidden">
+          <div className="flex flex-col gap-3">
+            {['Features', 'Portals', 'Stats', 'Testimonials'].map(item => (
+              <a
+                key={item}
+                href={`#${item.toLowerCase()}`}
+                onClick={() => setMobileNavOpen(false)}
+                className="border-4 border-black bg-white px-4 py-3 text-sm font-bold shadow-[3px_3px_0_#111]"
+              >
+                {item}
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* ══ HERO ════════════════════════════════════════════════ */}
       <section ref={heroRef} className="relative mx-auto max-w-7xl overflow-hidden px-4 pt-12 pb-0 sm:px-6 md:px-12 md:pt-20">
@@ -272,14 +298,14 @@ export default function LandingPage() {
         </motion.div>
 
         {/* Tab selector */}
-        <div className="flex flex-wrap gap-0 border-4 border-black mb-0 shadow-[6px_6px_0_#111]">
+        <div className="mb-0 grid grid-cols-2 border-4 border-black shadow-[6px_6px_0_#111] sm:flex sm:flex-wrap [&>button:nth-child(2n)]:border-r-0 sm:[&>button:nth-child(2n)]:border-r-4 [&>button:nth-child(n+3)]:border-b-0 sm:[&>button:nth-child(n+3)]:border-b-4">
           {PORTALS.map((p, i) => {
             const Icon = p.icon
             return (
               <button
                 key={i}
                 onClick={() => setActivePortal(i)}
-                className={`flex-1 flex items-center justify-center gap-2 px-4 py-4 font-heading font-black text-sm border-r-4 last:border-r-0 border-black transition-all ${
+                className={`flex items-center justify-center gap-2 border-b-4 border-r-4 border-black px-3 py-3 font-heading text-xs font-black transition-all last:border-r-0 sm:flex-1 sm:px-4 sm:py-4 sm:text-sm ${
                   activePortal === i ? `${p.color} text-black` : 'bg-white text-gray-400 hover:bg-gray-50'
                 }`}
               >
@@ -463,7 +489,7 @@ export default function LandingPage() {
           <p className="text-sm font-bold text-gray-500 text-center">
             AI-Powered Smart Hostel Management &nbsp;·&nbsp; Built for the future of student housing &nbsp;·&nbsp; 2026
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-3 md:gap-4">
             <Link href="/login"       className="text-sm font-black text-gray-600 hover:text-black transition-colors">Student</Link>
             <Link href="/dashboard/parent"  className="text-sm font-black text-gray-600 hover:text-black transition-colors">Parent</Link>
             <Link href="/login/admin" className="text-sm font-black text-gray-600 hover:text-black transition-colors">Admin</Link>

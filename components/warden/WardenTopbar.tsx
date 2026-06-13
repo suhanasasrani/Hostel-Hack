@@ -27,7 +27,7 @@ export default function WardenTopbar({ sidebarOpen, setSidebarOpen, activeTab }:
   })
 
   return (
-    <header className="flex items-center justify-between w-full md:pl-72 px-6 py-4 border-b-4 border-black bg-white sticky top-0 z-40 gap-4">
+    <header className="sticky top-0 z-40 flex w-full flex-col flex-wrap items-stretch justify-between gap-3 border-b-4 border-black bg-white px-4 py-4 sm:flex-row sm:items-center md:pl-72 md:px-6">
 
       {/* Left: hamburger + search */}
       <div className="flex items-center gap-4 flex-1">
@@ -49,15 +49,15 @@ export default function WardenTopbar({ sidebarOpen, setSidebarOpen, activeTab }:
       </div>
 
       {/* Right: SOS + bell + date + avatar */}
-      <div className="flex items-center gap-3">
-        {/* SOS Button */}
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
         <button
           onClick={() => alert(' SOS Emergency Center: No active SOS alerts at this time.')}
-          className="hidden sm:flex items-center gap-2 px-4 py-2 border-4 border-black  bg-[#FECACA] hover:bg-[#FEE2E2] text-rose-800 font-heading font-black shadow-[4px_4px_0_#111111] hover:shadow-[6px_6px_0_#111111] active:translate-y-0.5 active:shadow-none transition-all cursor-pointer text-sm"
+          className="flex items-center gap-2 border-4 border-black bg-[#FECACA] p-2 font-heading text-sm font-black text-rose-800 shadow-[4px_4px_0_#111111] transition-all hover:bg-[#FEE2E2] hover:shadow-[6px_6px_0_#111111] active:translate-y-0.5 active:shadow-none sm:px-4 sm:py-2"
+          aria-label="SOS Emergency"
         >
           <ShieldAlert size={16} className="text-rose-600" />
-          <span>SOS</span>
-          <span className="bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5  border-[1.5px] border-white">0</span>
+          <span className="hidden sm:inline">SOS</span>
+          <span className="border-[1.5px] border-white bg-rose-500 px-1.5 py-0.5 text-[10px] font-black text-white">0</span>
         </button>
 
         {/* Notifications */}

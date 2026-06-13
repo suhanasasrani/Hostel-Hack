@@ -18,15 +18,17 @@ export default function StudentLayout({
 
       <main className="min-w-0 flex-1 overflow-auto md:ml-64">
         <nav className="sticky top-0 z-30 flex items-center justify-between border-b bg-white px-4 py-3 neo-border md:px-8 md:py-4">
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            className="neo-border bg-white p-2 hover:bg-gray-50 neo-shadow md:hidden"
-            aria-label="Open menu"
-          >
-            <Menu size={20} />
-          </button>
-          <div className="hidden md:block" />
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="neo-border bg-white p-2 hover:bg-gray-50 neo-shadow md:hidden"
+              aria-label="Open menu"
+            >
+              <Menu size={20} />
+            </button>
+            <div className="truncate font-heading text-base font-black md:text-lg">HostelOS Student Portal</div>
+          </div>
           <div className="flex items-center gap-3 md:gap-6">
             <button type="button" className="neo-border bg-white p-2 hover:bg-gray-50 neo-shadow">
               <Bell size={20} />

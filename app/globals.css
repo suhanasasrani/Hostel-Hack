@@ -91,7 +91,7 @@
     @apply outline-ring/50;
   }
   html {
-    @apply font-sans overflow-x-hidden;
+    @apply font-sans;
   }
   body {
     @apply bg-background text-foreground overflow-x-hidden;
@@ -223,6 +223,24 @@
     .dashboard-heading {
       font-size: 3rem;
       line-height: 1;
+    }
+  }
+
+  .table-scroll {
+    @apply w-full overflow-x-auto;
+  }
+
+  @media (max-width: 767px) {
+    .neo-shadow {
+      box-shadow: 4px 4px 0 #111111;
+    }
+
+    .neo-shadow-lg {
+      box-shadow: 6px 6px 0 #111111;
+    }
+
+    .neo-card {
+      box-shadow: 4px 4px 0 #111111;
     }
   }
   

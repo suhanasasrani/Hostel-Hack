@@ -51,6 +51,7 @@ export default function LeaveRequests() {
   const [leaves, setLeaves] = useState<Leave[]>([])
   const [filter, setFilter] = useState('All')
   const [loading, setLoading] = useState(true)
+  const [updatingId, setUpdatingId] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -64,11 +65,18 @@ export default function LeaveRequests() {
   useEffect(() => { load() }, [load])
 
   const update = async (id: string, status: Leave['status']) => {
-    const result = await updateLeaveRequestStatus(id, toDbStatus(status), 'warden')
-    if (result.success) {
-      setLeaves((prev) => prev.map((l) => l.id === id ? { ...l, status } : l))
-    } else {
-      alert('Failed to update: ' + result.error)
+    setUpdatingId(id)
+    try {
+      const result = await updateLeaveRequestStatus(id, toDbStatus(status), 'warden')
+      if (result.success) {
+        setLeaves((prev) => prev.map((l) => (l.id === id ? { ...l, status } : l)))
+      } else {
+        alert('Failed to update: ' + (result.error ?? 'Unknown error'))
+      }
+    } catch {
+      alert('Failed to update leave request. Please try again.')
+    } finally {
+      setUpdatingId(null)
     }
   }
 
@@ -160,16 +168,33 @@ export default function LeaveRequests() {
                   <td className="p-4">
                     {l.status === 'Pending' && (
                       <div className="flex gap-2">
-                        <button onClick={() => update(l.id, 'Approved')} className="flex items-center gap-1 px-3 py-1.5 border-2 border-black bg-[#BBF7D0] hover:bg-[#D1FAE5] text-xs font-black shadow-[2px_2px_0_#111111] cursor-pointer">
+                        <button
+                          type="button"
+                          disabled={updatingId === l.id}
+                          onClick={() => update(l.id, 'Approved')}
+                          className="flex items-center gap-1 px-3 py-1.5 border-2 border-black bg-[#BBF7D0] hover:bg-[#D1FAE5] text-xs font-black shadow-[2px_2px_0_#111111] cursor-pointer disabled:opacity-50"
+                        >
                           <CheckCircle size={13} /> Approve
                         </button>
-                        <button onClick={() => update(l.id, 'Rejected')} className="flex items-center gap-1 px-3 py-1.5 border-2 border-black bg-[#FECACA] hover:bg-[#FEE2E2] text-xs font-black shadow-[2px_2px_0_#111111] cursor-pointer">
+                        <button
+                          type="button"
+                          disabled={updatingId === l.id}
+                          onClick={() => update(l.id, 'Rejected')}
+                          className="flex items-center gap-1 px-3 py-1.5 border-2 border-black bg-[#FECACA] hover:bg-[#FEE2E2] text-xs font-black shadow-[2px_2px_0_#111111] cursor-pointer disabled:opacity-50"
+                        >
                           <XCircle size={13} /> Reject
                         </button>
                       </div>
                     )}
                     {l.status !== 'Pending' && (
-                      <button onClick={() => update(l.id, 'Pending')} className="px-3 py-1.5 border-2 border-black bg-[#F5F3FF] text-xs font-black cursor-pointer">Revoke</button>
+                      <button
+                        type="button"
+                        disabled={updatingId === l.id}
+                        onClick={() => update(l.id, 'Pending')}
+                        className="px-3 py-1.5 border-2 border-black bg-[#F5F3FF] text-xs font-black cursor-pointer disabled:opacity-50"
+                      >
+                        Revoke
+                      </button>
                     )}
                   </td>
                 </tr>

@@ -125,7 +125,7 @@ export default function AnalyticsPanel() {
                 </PieChart>
               </ResponsiveContainer>
             </div>
-            <div className="grid grid-cols-3 gap-2 text-[10px] font-black mt-3 pt-3 border-t-[2px] border-black/10">
+            <div className="grid grid-cols-2 gap-2 text-[10px] font-black mt-3 pt-3 border-t-[2px] border-black/10 sm:grid-cols-3">
               {complaintData.map((entry, idx) => (
                 <div key={entry.name} className="flex items-center gap-1.5">
                   <span className="w-3 h-3  border-[1.5px] border-black inline-block flex-shrink-0" style={{ backgroundColor: PASTEL_COLORS[idx % PASTEL_COLORS.length] }} />

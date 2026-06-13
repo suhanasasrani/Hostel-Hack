@@ -4,6 +4,13 @@ import { DEMO_STUDENT_ID } from '@/lib/constants';
 
 const DEMO_EMAIL = 'amit.sharma@hostel.demo';
 const STUDENT_SELECT = 'student_id, hostel_block, users(name), rooms(room_number)';
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/** Cloud schema stores approver/assignee as UUID — ignore plain-text labels like "warden". */
+function optionalUuid(value?: string | null): string | null {
+  if (!value) return null;
+  return UUID_RE.test(value) ? value : null;
+}
 
 let adminClient: SupabaseClient | null = null;
 
@@ -141,7 +148,11 @@ export const supabaseStore: DataStore = {
 
   async updateComplaintStatus(id, status, assignedTo) {
     const sb = getSupabaseAdmin();
-    const updates: Record<string, unknown> = { status, assigned_to: assignedTo };
+    const updates: Record<string, unknown> = {
+      status,
+      assigned_to: optionalUuid(assignedTo),
+      updated_at: new Date().toISOString(),
+    };
     if (status === 'resolved' || status === 'closed') {
       updates.resolved_at = new Date().toISOString();
     }
@@ -202,7 +213,11 @@ export const supabaseStore: DataStore = {
     const sb = getSupabaseAdmin();
     const { data, error } = await sb
       .from('leave_requests')
-      .update({ status, approved_by: wardenId })
+      .update({
+        status,
+        approved_by: optionalUuid(wardenId),
+        updated_at: new Date().toISOString(),
+      })
       .eq('id', id)
       .select();
     if (error) return { success: false, error: error.message };

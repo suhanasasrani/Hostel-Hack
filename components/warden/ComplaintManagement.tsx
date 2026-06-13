@@ -131,7 +131,7 @@ export default function ComplaintManagement() {
         <div className={`neo-card overflow-hidden ${selected ? 'xl:col-span-2' : ''}`}>
           <div className="p-5 border-b-4 border-black flex flex-wrap items-center justify-between gap-3">
             <h3 className="font-heading font-black text-lg">Complaint Ledger</h3>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {['All', 'Open', 'In Progress', 'Resolved', 'High'].map((f) => (
                 <button key={f} onClick={() => setFilter(f)} className={`px-3 py-1.5 border-2 border-black text-xs font-black cursor-pointer transition-all ${filter === f ? 'bg-[#D1FAE5] shadow-[2px_2px_0_#111111]' : 'bg-white hover:bg-[#F0FDF4]'}`}>{f}</button>
               ))}

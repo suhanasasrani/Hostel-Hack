@@ -25,7 +25,7 @@ export default function Topbar({
   const hostels = ['Block A (Boys)', 'Block B (Boys)', 'Block C (Girls)', 'Block D (Girls)']
 
   return (
-    <header className="flex flex-col md:flex-row items-stretch md:items-center justify-between w-full md:pl-80 p-6 gap-4 border-b-4 border-black bg-white sticky top-0 z-40">
+    <header className="sticky top-0 z-40 flex w-full flex-col flex-wrap items-stretch justify-between gap-4 border-b-4 border-black bg-white p-4 sm:p-6 md:flex-row md:items-center md:pl-[21.5rem]">
       {/* Search Bar & Hamburger */}
       <div className="flex items-center gap-4 flex-1">
         <button
@@ -52,7 +52,7 @@ export default function Topbar({
           <select
             value={currentHostel}
             onChange={(e) => setCurrentHostel(e.target.value)}
-            className="appearance-none pr-10 pl-4 py-2.5 bg-[#EDE9FE] text-[#7C3AED] font-heading font-black border-4 border-[#C4B5FD]  shadow-[4px_4px_0_#111111] hover:shadow-[6px_6px_0_#111111] active:translate-y-0.5 active:shadow-none transition-all focus:outline-none cursor-pointer"
+            className="max-w-[11rem] appearance-none cursor-pointer border-4 border-[#C4B5FD] bg-[#EDE9FE] py-2.5 pl-4 pr-10 font-heading text-sm font-black text-[#7C3AED] shadow-[4px_4px_0_#111111] transition-all hover:shadow-[6px_6px_0_#111111] focus:outline-none active:translate-y-0.5 active:shadow-none sm:max-w-none"
           >
             {hostels.map((hostel) => (
               <option key={hostel} value={hostel} className="bg-white text-black font-bold">

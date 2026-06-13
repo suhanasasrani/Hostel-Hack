@@ -82,7 +82,7 @@ export default function AdminDashboard() {
         return (
           <div className="space-y-6">
             {/* Overview Stats Grid  6 cards across on xl, 3 on lg, 2 on sm */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
               <StatCard title="Total Students"     value={stats.totalStudents}     color="#A5B4FC" icon={<UsersIcon size={18}  />} />
               <StatCard title="Occupied Rooms"     value={stats.occupiedRooms}     color="#7DD3FC" icon={<HomeIcon  size={18}  />} />
               <StatCard title="Vacant Rooms"       value={stats.vacantRooms}       color="#86EFAC" icon={<HomeIcon  size={18}  />} />
@@ -143,11 +143,11 @@ export default function AdminDashboard() {
       />
 
       {/* Main Content Area */}
-      <main className="md:pl-80 pt-6 px-6 pb-6 max-w-[1600px] mx-auto">
-        <div className="space-y-6">
-          <div className="flex items-center justify-between border-b-4 border-black pb-4 mb-4">
-            <div>
-              <h1 className="text-4xl font-heading font-black capitalize tracking-tight flex items-center gap-2">
+      <main className="mx-auto min-w-0 max-w-[1600px] px-4 pb-20 pt-6 md:px-6 md:pb-6 md:pl-[21.5rem]">
+        <div className="min-w-0 space-y-6">
+          <div className="mb-4 flex items-center justify-between border-b-4 border-black pb-4">
+            <div className="min-w-0">
+              <h1 className="dashboard-heading break-words font-heading font-black capitalize tracking-tight">
                 <span>{activeTab === 'dashboard' ? 'HostelOS Admin Control' : `${activeTab} Management`}</span>
               </h1>
               <p className="text-gray-500 font-bold mt-1">

@@ -56,7 +56,7 @@ export default function WardenPortal() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   return (
-    <div className="h-screen overflow-hidden bg-[#F0FDF4] text-black font-sans flex">
+    <div className="flex min-h-screen bg-[#F0FDF4] font-sans text-black">
       {/* Sidebar  fixed on left */}
       <WardenSidebar
         activeTab={activeTab}
@@ -66,7 +66,7 @@ export default function WardenPortal() {
       />
 
       {/* Right column  full height, no outer scroll */}
-      <div className="flex flex-col flex-1 md:ml-72 overflow-hidden">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col md:ml-72">
 
         {/* Topbar  sticky at top */}
         <WardenTopbar
@@ -82,7 +82,7 @@ export default function WardenPortal() {
         </div>
 
         {/* Scrollable content  only this area scrolls */}
-        <main className="flex-1 overflow-y-auto p-6 bg-[#F0FDF4]">
+        <main className="min-w-0 flex-1 overflow-y-auto bg-[#F0FDF4] p-4 pb-8 sm:p-6">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}

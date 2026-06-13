@@ -115,7 +115,7 @@ export default function MessManagement() {
     <div className="space-y-6">
 
       {/*  Metric Cards  */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="border-[3.5px] border-black p-5 bg-[#FEF08A]  shadow-[4px_4px_0_#111111] text-black">
           <div className="flex items-center gap-3">
             <Coffee size={20} className="text-amber-500" />

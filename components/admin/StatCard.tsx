@@ -16,28 +16,26 @@ export default function StatCard({ title, value, color, icon, bgColor }: StatCar
     <motion.div
       whileHover={{ y: -5, scale: 1.02, rotate: 0.4 }}
       whileTap={{ scale: 0.97 }}
-      className="p-5  border-4 border-black bg-white cursor-default flex flex-col gap-3"
+      className="flex min-w-0 cursor-default flex-col gap-3 overflow-hidden border-4 border-black bg-white p-5"
       style={{
         boxShadow: `6px 6px 0px 0px #111111`,
       }}
     >
-      {/* Top Row: title + icon */}
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-xs font-black text-gray-500 uppercase tracking-wide leading-tight">
-          {title}
+      <p className="text-xs font-black uppercase leading-tight tracking-wide text-gray-500">
+        {title}
+      </p>
+
+      <div className="flex items-end justify-between gap-3">
+        <p className="min-w-0 flex-1 break-words font-heading text-2xl font-black leading-none text-black">
+          {value}
         </p>
         <div
-          className="w-9 h-9  border-2 border-black flex items-center justify-center flex-shrink-0"
+          className="flex h-9 w-9 flex-shrink-0 items-center justify-center border-2 border-black"
           style={{ backgroundColor: bgColor || color + '22' }}
         >
           <span style={{ color }}>{icon}</span>
         </div>
       </div>
-
-      {/* Value  always on its own row, no overlap risk */}
-      <p className="text-2xl font-heading font-black text-black leading-none break-all">
-        {value}
-      </p>
     </motion.div>
   )
 }

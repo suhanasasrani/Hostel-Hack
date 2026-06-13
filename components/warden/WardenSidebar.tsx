@@ -6,6 +6,8 @@ import {
   DoorOpen, Megaphone, ShieldAlert, Monitor, Bot, LogOut, X, ShieldCheck, Brain
 } from 'lucide-react'
 
+import { clearSession } from '@/lib/logout'
+
 interface WardenSidebarProps {
   activeTab: string
   setActiveTab: (tab: string) => void
@@ -32,14 +34,13 @@ export default function WardenSidebar({ activeTab, setActiveTab, isOpen, setIsOp
   const router = useRouter()
 
   const handleLogout = () => {
-    localStorage.removeItem('userRole')
-    localStorage.removeItem('userEmail')
+    clearSession()
     router.push('/login')
   }
 
   return (
     <>
-      <aside className={`fixed top-0 left-0 h-screen w-72 bg-white border-r-4 border-black flex flex-col z-50 transition-transform duration-300 md:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+      <aside className={`fixed top-0 left-0 z-50 flex h-screen w-[min(18rem,88vw)] flex-col border-r-4 border-black bg-white transition-transform duration-300 md:w-72 md:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
 
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b-4 border-black bg-[#F0FDF4] flex-shrink-0">
@@ -54,7 +55,7 @@ export default function WardenSidebar({ activeTab, setActiveTab, isOpen, setIsOp
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 space-y-2 overflow-y-auto px-4 py-4">
+        <nav className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-5">
           {menuItems.map((item) => {
             const Icon = item.icon
             const isActive = activeTab === item.id
@@ -76,7 +77,7 @@ export default function WardenSidebar({ activeTab, setActiveTab, isOpen, setIsOp
         </nav>
 
         {/* Footer */}
-        <div className="px-4 py-4 border-t-4 border-black bg-[#F0FDF4] flex flex-col gap-3">
+        <div className="mt-2 flex flex-col gap-4 border-t-4 border-black bg-[#F0FDF4] px-4 py-5">
           <div className="border-4 border-black p-3  bg-white shadow-[4px_4px_0_#111111] flex items-center gap-3">
             <div className="w-10 h-10  bg-[#D1FAE5] border-2 border-[#86EFAC] flex items-center justify-center text-[#065F46] font-heading font-black text-lg">W</div>
             <div>

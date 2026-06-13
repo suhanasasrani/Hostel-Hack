@@ -17,6 +17,8 @@ import {
   ShieldCheck
 } from 'lucide-react'
 
+import { clearSession } from '@/lib/logout'
+
 interface SidebarProps {
   activeTab: string
   setActiveTab: (tab: string) => void
@@ -42,8 +44,7 @@ export default function Sidebar({ activeTab, setActiveTab, isOpen, setIsOpen }: 
   ]
 
   const handleLogout = () => {
-    localStorage.removeItem('userRole')
-    localStorage.removeItem('userEmail')
+    clearSession()
     router.push('/login')
   }
 
@@ -51,14 +52,14 @@ export default function Sidebar({ activeTab, setActiveTab, isOpen, setIsOpen }: 
     <>
       {/* Sidebar container */}
       <aside
-        className={`fixed top-0 left-0 h-screen w-80 bg-white border-r-4 border-black flex flex-col z-50 transition-transform duration-300 md:translate-x-0 ${
+        className={`fixed top-0 left-0 z-50 flex h-screen w-[min(20rem,88vw)] flex-col border-r-4 border-black bg-white transition-transform duration-300 md:w-80 md:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Header Logo  full-width bordered block that mirrors topbar height */}
-        <div className="flex items-center justify-between px-6 py-5 border-b-4 border-black bg-[#F5F3FF] flex-shrink-0">
-          <div className="text-3xl font-heading font-black tracking-wider flex items-center gap-2">
-            <span className="bg-[#EDE9FE] text-[#7C3AED] px-3 py-1 border-4 border-[#C4B5FD]  rotate-[-1.5deg] inline-block shadow-[4px_4px_0_#111111]">
+        <div className="flex flex-shrink-0 items-center justify-between border-b-4 border-black bg-[#F5F3FF] px-7 py-7">
+          <div className="flex items-center gap-2 font-heading text-3xl font-black tracking-wider">
+            <span className="inline-block rotate-[-1.5deg] border-4 border-[#C4B5FD] bg-[#EDE9FE] px-4 py-1.5 text-[#7C3AED] shadow-[4px_4px_0_#111111]">
               HOSTELOS
             </span>
           </div>
@@ -72,7 +73,7 @@ export default function Sidebar({ activeTab, setActiveTab, isOpen, setIsOpen }: 
         </div>
 
         {/* Navigation Menu */}
-        <nav className="flex-1 space-y-4 overflow-y-auto px-6 py-5 pr-5">
+        <nav className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 pb-6 pt-5">
           {menuItems.map((item) => {
             const Icon = item.icon
             const isActive = activeTab === item.id
@@ -83,7 +84,7 @@ export default function Sidebar({ activeTab, setActiveTab, isOpen, setIsOpen }: 
                   setActiveTab(item.id)
                   setIsOpen(false)
                 }}
-                className={`w-full flex items-center gap-3.5 px-4 py-3.5  font-heading font-black text-left border-4 border-black transition-all hover:-translate-y-0.5 hover:rotate-[0.5deg] cursor-pointer ${
+                className={`w-full flex items-center gap-3.5 px-4 py-3.5 font-heading font-black text-left border-4 border-black transition-all hover:-translate-y-0.5 hover:rotate-[0.5deg] cursor-pointer ${
                   isActive
                     ? 'bg-[#EDE9FE] text-[#7C3AED] shadow-[4px_4px_0_#111111]'
                     : 'bg-white text-gray-700 hover:bg-slate-50 hover:shadow-[4px_4px_0_#111111]'
@@ -97,7 +98,7 @@ export default function Sidebar({ activeTab, setActiveTab, isOpen, setIsOpen }: 
         </nav>
 
         {/* Footer Area with Profile & Logout */}
-        <div className="px-6 py-4 border-t-4 border-black flex flex-col gap-3 bg-[#F5F3FF]">
+        <div className="mt-2 flex flex-col gap-4 border-t-4 border-black bg-[#F5F3FF] px-6 py-5">
           {/* Admin Profile Card */}
           <div className="border-4 border-black p-3  bg-white shadow-[4px_4px_0_#111111] flex items-center gap-3">
             <div className="w-11 h-11  bg-[#EDE9FE] border-2 border-[#C4B5FD] flex items-center justify-center text-[#7C3AED] font-heading font-black text-lg">

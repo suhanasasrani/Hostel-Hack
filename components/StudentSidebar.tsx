@@ -47,7 +47,7 @@ export default function StudentSidebar({ isOpen, setIsOpen }: StudentSidebarProp
   return (
     <>
       <aside
-        className={`fixed top-0 left-0 z-50 flex h-screen w-64 flex-col bg-white neo-border border-r transition-transform duration-300 md:translate-x-0 ${
+        className={`fixed top-0 left-0 z-50 flex h-screen w-[min(18rem,88vw)] flex-col bg-white neo-border border-r transition-transform duration-300 md:w-64 md:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >

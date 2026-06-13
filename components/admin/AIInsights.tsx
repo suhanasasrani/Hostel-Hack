@@ -17,12 +17,12 @@ export default function AIInsights() {
         <Sparkles size={20} className="text-[#FF9F1C] fill-[#FF9F1C]" />
         <h3 className="font-heading font-black text-lg">AI Hostel Insights</h3>
       </div>
-      <div className="space-y-3">
+      <div className="flex flex-col gap-4">
         {insights.map((ins, i) => (
           <motion.div
             key={i}
             whileHover={{ scale: 1.02, rotate: i % 2 === 0 ? 0.4 : -0.4 }}
-            className="p-3.5  border-[2.5px] font-bold flex items-start gap-3 cursor-default"
+            className="flex cursor-default items-start gap-3 border-[2.5px] p-4 font-bold"
             style={{
               backgroundColor: ins.bg,
               borderColor: ins.border,
