@@ -138,6 +138,71 @@ function initSchema(database: Database.Database) {
       ts,
       ts
     );
+
+  seedDemoData(database, ts);
+}
+
+function seedDemoData(database: Database.Database, ts: string) {
+  const extraStudents = [
+    ['b2eebc99-9c0b-4ef8-bb6d-6bb9bd380a22', 'Priya Patel', 'priya.patel@college.edu', '405', 'Block B', '+91 91234 56789'],
+    ['c3eebc99-9c0b-4ef8-bb6d-6bb9bd380a33', 'Rahul Verma', 'rahul.verma@college.edu', '312', 'Block C', '+91 99887 76655'],
+    ['d4eebc99-9c0b-4ef8-bb6d-6bb9bd380a44', 'Sana Khan', 'sana.khan@college.edu', '402', 'Block D', '+91 98765 11111'],
+  ] as const;
+
+  const insertStudent = database.prepare(
+    `INSERT OR IGNORE INTO students (id, name, email, room, block, phone, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+  );
+  for (const [id, name, email, room, block, phone] of extraStudents) {
+    insertStudent.run(id, name, email, room, block, phone, ts, ts);
+  }
+
+  const insertComplaint = database.prepare(
+    `INSERT OR IGNORE INTO complaints
+     (id, student_id, title, category, priority, description, status, assigned_to, created_at, resolved_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`
+  );
+  const complaints = [
+    ['f1000001-0000-4000-8000-000000000001', DEMO_STUDENT_ID, 'Water leakage in bathroom', 'Maintenance', 'high', 'Water dripping from ceiling near bathroom. Floor stays wet and slippery.', 'in-progress', ts, null],
+    ['f1000001-0000-4000-8000-000000000006', DEMO_STUDENT_ID, 'Ceiling fan making noise', 'Maintenance', 'low', 'Fan wobbles and makes grinding sound at speed 3.', 'open', ts, null],
+    ['f1000001-0000-4000-8000-000000000008', DEMO_STUDENT_ID, 'Mess menu not updated', 'Food', 'low', 'Weekly menu board still shows last week.', 'resolved', ts, ts],
+    ['f1000001-0000-4000-8000-000000000002', 'c3eebc99-9c0b-4ef8-bb6d-6bb9bd380a33', 'WiFi not working in room', 'Technical', 'medium', 'No internet since yesterday evening.', 'open', ts, null],
+    ['f1000001-0000-4000-8000-000000000005', 'b2eebc99-9c0b-4ef8-bb6d-6bb9bd380a22', 'Loud music past midnight', 'Noise', 'medium', 'Room 406 plays loud music after 12 AM.', 'in-progress', ts, null],
+  ] as const;
+  for (const row of complaints) {
+    insertComplaint.run(...row);
+  }
+
+  const insertLeave = database.prepare(
+    `INSERT OR IGNORE INTO leave_requests
+     (id, student_id, from_date, to_date, reason, destination, emergency_contact, is_emergency, status, approved_by, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, NULL, ?, ?)`
+  );
+  const leaves = [
+    ['f2000001-0000-4000-8000-000000000001', DEMO_STUDENT_ID, '2026-06-14', '2026-06-16', 'Family function', 'Mumbai', '+91 98765 43210', 'pending', ts, ts],
+    ['f2000001-0000-4000-8000-000000000006', DEMO_STUDENT_ID, '2026-06-10', '2026-06-11', 'College tech fest volunteer', 'Campus', '+91 98765 43210', 'approved', ts, ts],
+    ['f2000001-0000-4000-8000-000000000002', 'b2eebc99-9c0b-4ef8-bb6d-6bb9bd380a22', '2026-06-13', '2026-06-15', 'Medical appointment', 'Pune', '+91 91234 56789', 'approved', ts, ts],
+    ['f2000001-0000-4000-8000-000000000003', 'c3eebc99-9c0b-4ef8-bb6d-6bb9bd380a33', '2026-06-14', '2026-06-14', 'Father hospitalized — emergency', 'Delhi', '+91 99887 76655', 'pending', ts, ts],
+    ['f2000001-0000-4000-8000-000000000005', 'd4eebc99-9c0b-4ef8-bb6d-6bb9bd380a44', '2026-06-12', '2026-06-12', 'Exam at home university', 'Ahmedabad', '+91 98765 22222', 'rejected', ts, ts],
+  ] as const;
+  for (const row of leaves) {
+    insertLeave.run(...row);
+  }
+
+  const insertVisitor = database.prepare(
+    `INSERT OR IGNORE INTO visitors
+     (id, student_id, visitor_name, gender, relation, phone, visit_date, time_slot, purpose, status, pass_id, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  );
+  const visitors = [
+    ['f3000001-0000-4000-8000-000000000001', DEMO_STUDENT_ID, 'Ramesh Sharma', 'male', 'Father', '+91 98765 33333', '2026-06-14', '10:00 AM - 1:00 PM', 'Personal visit', 'approved', 'VP-2026-001', ts, ts],
+    ['f3000001-0000-4000-8000-000000000006', DEMO_STUDENT_ID, 'Sunita Sharma', 'female', 'Mother', '+91 98765 33334', '2026-06-20', '11:00 AM - 2:00 PM', 'Bring home food', 'pending', null, ts, ts],
+    ['f3000001-0000-4000-8000-000000000002', 'b2eebc99-9c0b-4ef8-bb6d-6bb9bd380a22', 'Kavita Patel', 'female', 'Mother', '+91 98765 44444', '2026-06-14', '2:00 PM - 5:00 PM', 'Health check-up', 'pending', null, ts, ts],
+    ['f3000001-0000-4000-8000-000000000004', 'd4eebc99-9c0b-4ef8-bb6d-6bb9bd380a44', 'Nida Khan', 'female', 'Sister', '+91 98765 66666', '2026-06-14', '10:00 AM - 1:00 PM', 'Deliver essentials', 'approved', 'VP-2026-002', ts, ts],
+  ] as const;
+  for (const row of visitors) {
+    insertVisitor.run(...row);
+  }
 }
 
 export type StudentRow = {

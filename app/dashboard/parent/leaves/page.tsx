@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Calendar, CheckCircle2, AlertCircle, Clock, MapPin, Plane } from 'lucide-react'
+import { Calendar, CheckCircle2, AlertCircle, Clock, Home, Plane } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { getStudentLeaveRequests } from '@/lib/actions/leave-requests'
 import { useChildStudentId } from '@/lib/use-child-student-id'
