@@ -53,7 +53,12 @@ function normalizeRows<T extends { students?: unknown }>(rows: T[] | null): T[] 
   return (rows ?? []).map((row) => normalizeRow(row));
 }
 
+let demoStudentReady: Promise<void> | null = null;
+
 async function ensureDemoStudent() {
+  if (demoStudentReady) return demoStudentReady;
+
+  demoStudentReady = (async () => {
   const sb = getSupabaseAdmin();
 
   const { data: existing } = await sb
@@ -107,6 +112,9 @@ async function ensureDemoStudent() {
   if (studentError) {
     throw new Error(studentError.message);
   }
+  })();
+
+  return demoStudentReady;
 }
 
 export const supabaseStore: DataStore = {

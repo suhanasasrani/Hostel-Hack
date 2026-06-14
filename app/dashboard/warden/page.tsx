@@ -76,9 +76,9 @@ export default function WardenPortal() {
         />
 
         {/* Page title strip */}
-        <div className="px-6 pt-4 pb-3 border-b-4 border-black bg-white flex-shrink-0">
-          <h2 className="text-xl font-heading font-black text-black">{TAB_TITLES[activeTab]}</h2>
-          <p className="text-xs font-bold text-gray-500 mt-0.5">HostelOS Warden Portal  Real-time hostel operations management</p>
+        <div className="px-4 pt-4 pb-3 sm:px-6 border-b-4 border-black bg-white flex-shrink-0">
+          <h2 className="text-lg sm:text-xl font-heading font-black text-black break-words">{TAB_TITLES[activeTab]}</h2>
+          <p className="text-xs font-bold text-gray-500 mt-0.5">HostelOS Warden Portal · Real-time hostel operations</p>
         </div>
 
         {/* Scrollable content  only this area scrolls */}

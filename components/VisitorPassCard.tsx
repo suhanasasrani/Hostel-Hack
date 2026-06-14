@@ -1,10 +1,10 @@
 ﻿'use client'
 
 import { QRCodeSVG } from 'qrcode.react'
-import html2canvas from 'html2canvas'
 import { Download, Eye } from 'lucide-react'
 import { useRef } from 'react'
 import { motion } from 'framer-motion'
+import { downloadElementAsPng } from '@/lib/capture-download'
 
 interface VisitorPassCardProps {
   visitor: {
@@ -35,20 +35,7 @@ export default function VisitorPassCard({ visitor, onViewQR }: VisitorPassCardPr
     if (!passRef.current) return
 
     try {
-      const canvas = await html2canvas(passRef.current, {
-        backgroundColor: '#ffffff',
-        scale: 2,
-        logging: false,
-        useCORS: true,
-      })
-
-      const link = document.createElement('a')
-      const png = canvas.toDataURL('image/png')
-      link.href = png
-      link.download = `visitor-pass-${visitor.passId || 'pending'}.png`
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
+      await downloadElementAsPng(passRef.current, `visitor-pass-${visitor.passId || 'pending'}.png`)
     } catch (error) {
       console.error('Error downloading pass:', error)
       alert('Error downloading pass. Please try again.')
@@ -82,7 +69,7 @@ export default function VisitorPassCard({ visitor, onViewQR }: VisitorPassCardPr
       </div>
 
       {/* Visitor Details Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-6">
         <div className="neo-border p-3 bg-gray-50">
           <p className="text-xs text-gray-600 mb-1 font-bold">PHONE</p>
           <p className="font-bold text-sm">{visitor.phone}</p>

@@ -95,6 +95,7 @@
   }
   body {
     @apply bg-background text-foreground overflow-x-hidden;
+    -webkit-tap-highlight-color: transparent;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading font-bold;
@@ -242,6 +243,24 @@
     .neo-card {
       box-shadow: 4px 4px 0 #111111;
     }
+
+    .neo-button,
+    .neo-button-primary,
+    .neo-button-secondary,
+    .neo-button-outline {
+      padding: 0.625rem 1rem;
+      font-size: 0.875rem;
+      min-height: 44px;
+    }
+
+    .neo-input {
+      font-size: 16px;
+      min-height: 44px;
+    }
+  }
+
+  .mobile-safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   
   .neo-input {

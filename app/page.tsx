@@ -233,7 +233,7 @@ export default function LandingPage() {
               {/* main area */}
               <div className="col-span-3 p-5 space-y-4">
                 <div className="border-4 border-black bg-gradient-to-r from-blue-100 to-slate-100 p-4">
-                  <div className="font-heading font-black text-2xl">Welcome back, Aryan</div>
+                  <div className="font-heading font-black text-xl sm:text-2xl">Welcome back, Amit</div>
                   <div className="text-xs text-gray-600 font-bold mt-1">Room 301-A &nbsp;·&nbsp; Floor 3 &nbsp;·&nbsp; Status: Active</div>
                 </div>
                 <div className="grid grid-cols-4 gap-3">

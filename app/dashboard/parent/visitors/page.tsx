@@ -167,7 +167,7 @@ export default function VisitorsPage() {
       <motion.div variants={itemVariants} className="neo-card">
         <h3 className="text-xl font-heading font-black mb-6 pb-3 border-b-4 border-gray-200">Visitor History</h3>
 
-        <div className="overflow-x-auto">
+        <div className="table-scroll">
           <table className="w-full">
             <thead>
               <tr className="neo-border border-b-4">

@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { QrCode, RefreshCw, Clock, ShieldCheck, Copy } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
-import { useSafeAsyncEffect } from '@/lib/use-safe-async-effect'
+import { getUserNameFromStorage } from '@/lib/use-user-name'
 
 const STUDENT_ID = 'STU001'
 const DEFAULT_VALIDITY = 30
@@ -14,7 +14,8 @@ export default function StudentQRCard() {
   const [expiresAt, setExpiresAt] = useState<string | null>(null)
   const [countdown, setCountdown] = useState(0)
   const [generating, setGenerating] = useState(false)
-  const [studentName, setStudentName] = useState('Aryan Sharma')
+  const [studentName, setStudentName] = useState('Amit Sharma')
+  const [hasGenerated, setHasGenerated] = useState(false)
 
   const generate = async () => {
     setGenerating(true)
@@ -28,39 +29,21 @@ export default function StudentQRCard() {
       if (data.token) {
         setQrToken(data.token)
         setExpiresAt(data.expiresAt)
-        setStudentName(data.studentName)
+        setStudentName(getUserNameFromStorage())
         setCountdown(DEFAULT_VALIDITY * 60)
+        setHasGenerated(true)
       }
     } catch {
       // fallback mock
-      setQrToken('MOCK_QR_TOKEN_DEMO_STUDENT_ARYAN')
+      setQrToken('MOCK_QR_TOKEN_DEMO_STUDENT_AMIT')
+      setStudentName(getUserNameFromStorage())
       setCountdown(DEFAULT_VALIDITY * 60)
+      setHasGenerated(true)
     } finally { setGenerating(false) }
   }
 
-  useSafeAsyncEffect(async (isActive) => {
-    setGenerating(true)
-    try {
-      const res = await fetch('/api/qr/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ studentId: STUDENT_ID, purpose: 'General Entry/Exit', validityMinutes: DEFAULT_VALIDITY }),
-      })
-      if (!isActive()) return
-      const data = await res.json()
-      if (data.token) {
-        setQrToken(data.token)
-        setExpiresAt(data.expiresAt)
-        setStudentName(data.studentName)
-        setCountdown(DEFAULT_VALIDITY * 60)
-      }
-    } catch {
-      if (!isActive()) return
-      setQrToken('MOCK_QR_TOKEN_DEMO_STUDENT_ARYAN')
-      setCountdown(DEFAULT_VALIDITY * 60)
-    } finally {
-      if (isActive()) setGenerating(false)
-    }
+  useEffect(() => {
+    setStudentName(getUserNameFromStorage())
   }, [])
 
   useEffect(() => {
@@ -85,7 +68,7 @@ export default function StudentQRCard() {
       <div className="flex items-center gap-2 mb-4 w-full pb-3 border-b-[2px] border-black">
         <QrCode size={18} className="text-amber-600" />
         <h3 className="font-heading font-black">My Gate Pass QR</h3>
-        {!isExpired && (
+        {!isExpired && hasGenerated && (
           <div className="ml-auto flex items-center gap-1 text-[10px] font-black text-emerald-700">
             <ShieldCheck size={12} />
             VALID
@@ -120,12 +103,16 @@ export default function StudentQRCard() {
         </div>
       )}
 
-      {!isExpired ? (
+      {!isExpired && hasGenerated ? (
         <div className={`px-4 py-2 border-[2.5px] border-black font-heading font-black text-sm mb-3 ${
           isWarning ? 'bg-[#FECACA] text-rose-700' : 'bg-[#BBF7D0] text-emerald-700'
         }`}>
           <Clock size={12} className="inline mr-1" />
           {minutes}:{String(seconds).padStart(2, '0')} left
+        </div>
+      ) : !hasGenerated ? (
+        <div className="px-4 py-2 border-[2.5px] border-black bg-[#FEF3C7] font-heading font-black text-xs text-amber-800 mb-3">
+          Tap Generate Pass to create your QR
         </div>
       ) : (
         <div className="px-4 py-2 border-[2.5px] border-black bg-[#FECACA] font-heading font-black text-xs text-rose-700 mb-3">
@@ -136,7 +123,7 @@ export default function StudentQRCard() {
       <button onClick={generate} disabled={generating}
         className="w-full py-2.5 border-4 border-black bg-[#FDE68A] font-heading font-black text-xs shadow-[3px_3px_0_#111111] hover:shadow-[1px_1px_0_#111111] active:translate-y-0.5 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2">
         <RefreshCw size={13} className={generating ? 'animate-spin' : ''} />
-        {isExpired ? 'Generate New Pass' : 'Refresh QR'}
+        {isExpired ? (hasGenerated ? 'Generate New Pass' : 'Generate Pass') : 'Refresh QR'}
       </button>
 
       <p className="text-[10px] font-bold text-gray-400 mt-2">Show at hostel gate for secure entry</p>

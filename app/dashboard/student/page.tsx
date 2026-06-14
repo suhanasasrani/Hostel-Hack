@@ -3,8 +3,11 @@
 import { motion } from 'framer-motion'
 import { AlertCircle, Calendar, Users, Home, TrendingUp, UtensilsCrossed } from 'lucide-react'
 import StudentQRCard from '@/components/ai/StudentQRCard'
+import { useUserName, getUserFirstName } from '@/lib/use-user-name'
 
 export default function StudentDashboard() {
+  const userName = useUserName()
+  const firstName = getUserFirstName(userName)
   const stats = [
     { icon: Home, title: 'Room', value: '301-A', color: 'bg-slate-100', iconColor: 'text-blue-400' },
     { icon: TrendingUp, title: 'Fee Status', value: 'Paid', color: 'bg-slate-100', iconColor: 'text-green-400' },
@@ -43,8 +46,8 @@ export default function StudentDashboard() {
         className="neo-card bg-gradient-to-r from-blue-100 to-slate-100 border-4 border-black"
       >
         <div>
-          <h1 className="text-4xl md:dashboard-heading font-heading font-black">Welcome back, Aryan</h1>
-          <p className="text-sm font-bold text-gray-700 mt-1">Room 301-A  Floor 3  Status: Active</p>
+          <h1 className="dashboard-heading font-heading font-black">Welcome back, {firstName}</h1>
+          <p className="text-xs sm:text-sm font-bold text-gray-700 mt-1 break-words">Room 301-A · Floor 3 · Status: Active</p>
         </div>
       </motion.div>
 

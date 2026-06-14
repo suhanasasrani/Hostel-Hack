@@ -7,6 +7,22 @@ import QRViewModal from '@/components/QRViewModal'
 import { submitVisitorRequest, getStudentVisitors } from '@/lib/actions/visitors'
 import { useStudentId } from '@/lib/use-student-id'
 import { useSafeAsyncEffect } from '@/lib/use-safe-async-effect'
+import { formatVisitorStatus, formatDate } from '@/lib/format-request'
+
+function mapVisitorRow(raw: Record<string, unknown>) {
+  return {
+    id: raw.id,
+    visitorName: String(raw.visitor_name ?? ''),
+    gender: (raw.gender as 'male' | 'female') ?? 'female',
+    relation: String(raw.relation ?? ''),
+    phone: String(raw.phone ?? ''),
+    visitDate: formatDate(String(raw.visit_date)),
+    timeSlot: String(raw.time_slot ?? 'TBD'),
+    purpose: String(raw.purpose ?? ''),
+    status: formatVisitorStatus(String(raw.status)),
+    passId: raw.pass_id ? String(raw.pass_id) : null,
+  }
+}
 
 export default function VisitorRequestsPage() {
   const studentId = useStudentId()
@@ -39,7 +55,8 @@ export default function VisitorRequestsPage() {
     if (!isActive()) return
   }, [studentId])
 
-  const displayVisitors = visitorRequests
+  const displayVisitors = visitorRequests.map((raw) => mapVisitorRow(raw as Record<string, unknown>))
+  const today = new Date().toISOString().slice(0, 10)
 
   return (
     <div className="space-y-8">
@@ -127,7 +144,7 @@ export default function VisitorRequestsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block font-bold mb-2">Visit Date</label>
-                <input type="date" value={formData.visitDate} onChange={(e) => setFormData({...formData, visitDate: e.target.value})} className="neo-input w-full" required />
+                <input type="date" min={today} value={formData.visitDate} onChange={(e) => setFormData({...formData, visitDate: e.target.value})} className="neo-input w-full" required />
               </div>
               <div>
                 <label className="block font-bold mb-2">Time Slot</label>

@@ -4,8 +4,10 @@ import { motion } from 'framer-motion'
 import { Star, Clock, Users, TrendingUp } from 'lucide-react'
 import { useState } from 'react'
 import { submitFeedback } from '@/lib/actions/feedback'
+import { useStudentId } from '@/lib/use-student-id'
 
 export default function MessPortalPage() {
+  const studentId = useStudentId()
   const [rating, setRating] = useState(0)
   const [selectedDay, setSelectedDay] = useState('Monday')
   const [isLoading, setIsLoading] = useState(false)
@@ -287,9 +289,9 @@ export default function MessPortalPage() {
         <h2 className="text-2xl font-heading font-black mb-5 text-gray-900">Share Feedback</h2>
         <form onSubmit={async (e) => {
           e.preventDefault()
+          if (!studentId || rating === 0 || !feedbackData.feedback.trim()) return
           setIsLoading(true)
           try {
-            const studentId = 'temp-student-id'
             const result = await submitFeedback(
               studentId,
               feedbackData.mealType,
@@ -356,7 +358,7 @@ export default function MessPortalPage() {
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             type="submit"
-            disabled={isLoading}
+            disabled={isLoading || !studentId || rating === 0 || !feedbackData.feedback.trim()}
             className="neo-button-primary md:col-span-2 font-bold disabled:opacity-50"
           >
             {isLoading ? 'Submitting...' : 'Submit'}

@@ -1,38 +1,23 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { QRCodeSVG } from 'qrcode.react'
-import html2canvas from 'html2canvas'
+import { QRCodeSVG, QRCodeCanvas } from 'qrcode.react'
 import { Download, CheckCircle2, Eye } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { getStudentGatePasses } from '@/lib/actions/visitors'
-import { useStudentId } from '@/lib/use-student-id'
-import { useSafeAsyncEffect } from '@/lib/use-safe-async-effect'
+import { useUserName } from '@/lib/use-user-name'
+import { generateGatePassPDF } from '@/lib/pdf-utils'
 
 export default function DigitalGatePassPage() {
-  const studentId = useStudentId()
+  const userName = useUserName()
   const [showQRModal, setShowQRModal] = useState(false)
-  const [gatePassesData, setGatePassesData] = useState<any[]>([])
+  const [downloading, setDownloading] = useState(false)
   const passRef = useRef<HTMLDivElement>(null)
-
-  const loadGatePasses = async () => {
-    if (!studentId) return
-    const result = await getStudentGatePasses(studentId)
-    if (result.success) {
-      setGatePassesData(result.data || [])
-    }
-  }
-
-  useSafeAsyncEffect(async (isActive) => {
-    if (!studentId) return
-    await loadGatePasses()
-    if (!isActive()) return
-  }, [studentId])
+  const qrCanvasRef = useRef<HTMLCanvasElement>(null)
 
   const studentData = {
-    name: 'Amit Sharma',
+    name: userName ?? 'Amit Sharma',
     id: '2024300218',
-    room: '101',
+    room: '301-A',
     hostelName: 'HostelOS Residency — Block A',
     photo: '',
   }
@@ -47,35 +32,40 @@ export default function DigitalGatePassPage() {
   const qrData = `${studentData.id}-${studentData.name}-${studentData.room}`
 
   const handleDownloadPass = async () => {
-    if (!passRef.current) return
-
+    setDownloading(true)
     try {
-      const canvas = await html2canvas(passRef.current, {
-        backgroundColor: '#ffffff',
-        scale: 2,
-        logging: false,
-        useCORS: true,
-      })
-
-      const link = document.createElement('a')
-      const png = canvas.toDataURL('image/png')
-      link.href = png
-      link.download = `gate-pass-${studentData.id}.png`
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
+      const canvas = qrCanvasRef.current
+      const qrImage = canvas?.toDataURL('image/png')
+      generateGatePassPDF(
+        {
+          name: studentData.name,
+          studentId: studentData.id,
+          room: studentData.room,
+          hostelName: studentData.hostelName,
+          validity: passStatus.validity,
+          status: passStatus.status,
+        },
+        qrImage
+      )
     } catch (error) {
       console.error('Error downloading pass:', error)
       alert('Error downloading pass. Please try again.')
+    } finally {
+      setDownloading(false)
     }
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 md:space-y-8">
+      {/* Hidden canvas used to embed QR in PDF */}
+      <div className="sr-only" aria-hidden>
+        <QRCodeCanvas ref={qrCanvasRef} value={qrData} size={200} level="H" />
+      </div>
+
       {/* Page Title */}
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
         <h1 className="dashboard-heading font-heading font-black mb-2">Digital Gate Pass</h1>
-        <p className="text-gray-600 text-lg">Your hostel identification and entry pass</p>
+        <p className="text-gray-600 text-base md:text-lg">Your hostel identification and entry pass</p>
       </motion.div>
 
       {/* Digital ID Card */}
@@ -86,55 +76,54 @@ export default function DigitalGatePassPage() {
         ref={passRef}
         className="bg-white"
       >
-        <div className="bg-gradient-to-br from-blue-100 to-blue-200 neo-border-4 p-8 text-gray-900 relative overflow-hidden">
+        <div className="bg-gradient-to-br from-blue-100 to-blue-200 neo-border p-4 sm:p-6 md:p-8 text-gray-900 relative overflow-hidden">
           {/* Background Pattern */}
-          <div className="absolute top-0 right-0 w-40 h-40 bg-white/30 rounded-full -mr-20 -mt-20"></div>
-          <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/30 rounded-full -ml-16 -mb-16"></div>
+          <div className="absolute top-0 right-0 w-32 h-32 sm:w-40 sm:h-40 bg-white/30 rounded-full -mr-16 -mt-16 sm:-mr-20 sm:-mt-20"></div>
+          <div className="absolute bottom-0 left-0 w-24 h-24 sm:w-32 sm:h-32 bg-white/30 rounded-full -ml-12 -mb-12 sm:-ml-16 sm:-mb-16"></div>
 
           <div className="relative z-10">
             {/* Header */}
-            <div className="flex items-center justify-between mb-8 pb-4 border-b-4 border-blue-300">
-              <div>
-                <p className="text-sm font-bold text-blue-800">HOSTEL ID CARD</p>
-                <p className="text-2xl font-heading font-black mt-1 text-gray-900">{studentData.hostelName}</p>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6 sm:mb-8 pb-4 border-b-4 border-blue-300">
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-bold text-blue-800">HOSTEL ID CARD</p>
+                <p className="text-lg sm:text-2xl font-heading font-black mt-1 text-gray-900 break-words">{studentData.hostelName}</p>
               </div>
-              <CheckCircle2 size={32} className="text-green-500" />
+              <CheckCircle2 size={28} className="text-green-500 flex-shrink-0 self-start sm:self-center" />
             </div>
 
             {/* Student Info */}
-            <div className="flex items-start gap-8 mb-8">
-              {/* Photo Section */}
-              <div className="text-6xl bg-white neo-border p-4">{studentData.photo}</div>
+            <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-8 mb-6 sm:mb-8">
+              <div className="text-4xl sm:text-6xl bg-white neo-border p-3 sm:p-4 flex-shrink-0">{studentData.photo || '👤'}</div>
 
-              {/* Details */}
-              <div className="flex-1">
+              <div className="flex-1 min-w-0 w-full">
                 <div className="mb-4">
-                  <p className="text-sm font-bold text-blue-700 mb-1">Full Name</p>
-                  <p className="text-3xl font-heading font-black text-gray-900">{studentData.name}</p>
+                  <p className="text-xs sm:text-sm font-bold text-blue-700 mb-1">Full Name</p>
+                  <p className="text-xl sm:text-3xl font-heading font-black text-gray-900 break-words">{studentData.name}</p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
                   <div>
-                    <p className="text-sm font-bold text-blue-700 mb-1">Student ID</p>
-                    <p className="font-bold text-lg text-gray-900">{studentData.id}</p>
+                    <p className="text-xs sm:text-sm font-bold text-blue-700 mb-1">Student ID</p>
+                    <p className="font-bold text-base sm:text-lg text-gray-900">{studentData.id}</p>
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-blue-700 mb-1">Room Number</p>
-                    <p className="font-bold text-lg text-gray-900">{studentData.room}</p>
+                    <p className="text-xs sm:text-sm font-bold text-blue-700 mb-1">Room Number</p>
+                    <p className="font-bold text-base sm:text-lg text-gray-900">{studentData.room}</p>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* QR Code Section */}
-            <div className="flex items-end justify-between pt-6 border-t-4 border-blue-300">
+            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pt-4 sm:pt-6 border-t-4 border-blue-300">
               <div>
-                <p className="text-sm font-bold text-blue-700 mb-2">Validity</p>
-                <p className="font-bold text-gray-900">{passStatus.validity}</p>
+                <p className="text-xs sm:text-sm font-bold text-blue-700 mb-2">Validity</p>
+                <p className="font-bold text-sm sm:text-base text-gray-900">{passStatus.validity}</p>
               </div>
 
-              <div className="bg-white p-3 neo-border">
-                <QRCodeSVG value={qrData} size={120} level="H" includeMargin={false} />
+              <div className="bg-white p-3 neo-border self-center sm:self-auto">
+                <QRCodeSVG value={qrData} size={100} level="H" includeMargin={false} className="sm:hidden" />
+                <QRCodeSVG value={qrData} size={120} level="H" includeMargin={false} className="hidden sm:block" />
               </div>
             </div>
           </div>
@@ -149,7 +138,7 @@ export default function DigitalGatePassPage() {
           className="neo-card bg-green-50"
         >
           <p className="text-gray-600 text-sm font-bold mb-2">Gate Status</p>
-          <p className="text-3xl font-heading font-black text-green-600">{passStatus.status}</p>
+          <p className="text-2xl sm:text-3xl font-heading font-black text-green-600">{passStatus.status}</p>
           <p className="text-xs text-gray-600 mt-2">Ready for entry</p>
         </motion.div>
 
@@ -182,9 +171,9 @@ export default function DigitalGatePassPage() {
         whileInView={{ opacity: 1, y: 0 }}
         className="neo-card"
       >
-        <h2 className="text-2xl font-heading font-black mb-6">Recent Entry/Exit Log</h2>
-        <div className="overflow-x-auto">
-          <table className="w-full">
+        <h2 className="text-xl sm:text-2xl font-heading font-black mb-4 sm:mb-6">Recent Entry/Exit Log</h2>
+        <div className="table-scroll -mx-2 px-2 sm:mx-0 sm:px-0">
+          <table className="w-full min-w-[520px]">
             <thead>
               <tr className="neo-border border-b-4">
                 <th className="text-left p-3 font-bold">Date & Time</th>
@@ -225,10 +214,11 @@ export default function DigitalGatePassPage() {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={handleDownloadPass}
-          className="neo-button-primary flex items-center justify-center gap-2"
+          disabled={downloading}
+          className="neo-button-primary flex items-center justify-center gap-2 disabled:opacity-50"
         >
           <Download size={20} />
-          Download Pass
+          {downloading ? 'Generating PDF...' : 'Download Pass (PDF)'}
         </motion.button>
         <motion.button
           whileHover={{ scale: 1.05 }}
@@ -265,7 +255,7 @@ export default function DigitalGatePassPage() {
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.95, opacity: 0 }}
-            className="bg-white neo-border p-8 rounded-lg max-w-md w-full"
+            className="bg-white neo-border p-4 sm:p-8 rounded-lg max-w-md w-full max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-6">
@@ -274,13 +264,14 @@ export default function DigitalGatePassPage() {
                 onClick={() => setShowQRModal(false)}
                 className="p-2 hover:bg-gray-100 neo-border rounded"
               >
-                
+                ✕
               </button>
             </div>
 
-            <div className="bg-gray-50 p-8 neo-border flex items-center justify-center mb-4">
+            <div className="bg-gray-50 p-4 sm:p-8 neo-border flex items-center justify-center mb-4">
               <div className="bg-white p-4 neo-border">
-                <QRCodeSVG value={qrData} size={280} level="H" includeMargin={true} />
+                <QRCodeSVG value={qrData} size={200} level="H" includeMargin={true} className="sm:hidden" />
+                <QRCodeSVG value={qrData} size={280} level="H" includeMargin={true} className="hidden sm:block" />
               </div>
             </div>
 

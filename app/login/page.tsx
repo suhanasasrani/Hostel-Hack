@@ -75,7 +75,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-6 py-12">
+    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -86,10 +86,10 @@ export default function LoginPage() {
         </Link>
 
         <div className="neo-card mb-8">
-          <h1 className="text-3xl font-heading font-black mb-2">Welcome Back</h1>
+          <h1 className="text-2xl sm:text-3xl font-heading font-black mb-2">Welcome Back</h1>
           <p className="text-gray-600 mb-8">Select your role and sign in</p>
 
-          <div className="grid grid-cols-2 gap-4 mb-8">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-6 sm:mb-8">
             {roles.map((role) => {
               const Icon = role.icon
               const isSelected = selectedRole === role.id

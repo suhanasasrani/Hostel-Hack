@@ -239,3 +239,83 @@ export function downloadJsonBackup(data: unknown, filename: string) {
   document.body.removeChild(link)
   URL.revokeObjectURL(url)
 }
+
+export type GatePassPDFInput = {
+  name: string
+  studentId: string
+  room: string
+  hostelName: string
+  validity: string
+  status: string
+}
+
+export function generateGatePassPDF(pass: GatePassPDFInput, qrImageData?: string) {
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a5' })
+  const pageW = doc.internal.pageSize.getWidth()
+  const margin = 12
+  let y = margin
+
+  doc.setFillColor(191, 219, 254)
+  doc.rect(0, 0, pageW, 42, 'F')
+
+  doc.setFontSize(9)
+  doc.setFont('helvetica', 'bold')
+  doc.setTextColor(30, 64, 175)
+  doc.text('HOSTEL ID CARD', margin, y + 7)
+
+  doc.setFontSize(13)
+  doc.setTextColor(0, 0, 0)
+  const hostelLines = doc.splitTextToSize(pass.hostelName, pageW - margin * 2)
+  doc.text(hostelLines, margin, y + 16)
+
+  y = 52
+  doc.setFontSize(9)
+  doc.setTextColor(37, 99, 235)
+  doc.text('Full Name', margin, y)
+  doc.setFontSize(16)
+  doc.setTextColor(0, 0, 0)
+  doc.text(pass.name, margin, y + 7)
+
+  y += 20
+  doc.setFontSize(9)
+  doc.setTextColor(37, 99, 235)
+  doc.text('Student ID', margin, y)
+  doc.setFontSize(11)
+  doc.setTextColor(0, 0, 0)
+  doc.text(pass.studentId, margin, y + 6)
+
+  doc.setTextColor(37, 99, 235)
+  doc.text('Room Number', margin + 55, y)
+  doc.setTextColor(0, 0, 0)
+  doc.text(pass.room, margin + 55, y + 6)
+
+  y += 18
+  doc.setTextColor(37, 99, 235)
+  doc.text('Validity', margin, y)
+  doc.setFontSize(10)
+  doc.setTextColor(0, 0, 0)
+  doc.text(pass.validity, margin, y + 6)
+
+  doc.setFontSize(9)
+  doc.setTextColor(37, 99, 235)
+  doc.text('Gate Status', margin + 55, y)
+  doc.setTextColor(22, 163, 74)
+  doc.text(pass.status, margin + 55, y + 6)
+
+  if (qrImageData) {
+    doc.addImage(qrImageData, 'PNG', pageW - margin - 32, 48, 32, 32)
+  }
+
+  y = 95
+  doc.setDrawColor(147, 197, 253)
+  doc.setLineWidth(0.5)
+  doc.line(margin, y, pageW - margin, y)
+  y += 8
+
+  doc.setFontSize(8)
+  doc.setTextColor(100, 100, 100)
+  doc.text('Show this pass at the hostel gate for secure entry.', pageW / 2, y, { align: 'center' })
+  doc.text(`Generated ${new Date().toLocaleString('en-IN')}`, pageW / 2, y + 5, { align: 'center' })
+
+  doc.save(`HostelOS_GatePass_${pass.studentId}.pdf`)
+}

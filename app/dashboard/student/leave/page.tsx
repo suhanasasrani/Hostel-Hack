@@ -37,6 +37,7 @@ export default function LeaveRequestsPage() {
   }, [studentId])
 
   const displayHistory = leaveHistory
+  const today = new Date().toISOString().slice(0, 10)
 
   return (
     <div className="space-y-8">
@@ -90,11 +91,18 @@ export default function LeaveRequestsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block font-bold mb-2 text-black uppercase text-sm tracking-wide">From Date</label>
-                <input type="date" value={formData.fromDate} onChange={(e) => setFormData({...formData, fromDate: e.target.value})} className="w-full p-3 border-2 border-black font-bold text-sm focus:outline-none focus:ring-2 focus:ring-secondary" required />
+                <input type="date" min={today} value={formData.fromDate} onChange={(e) => {
+                  const fromDate = e.target.value
+                  setFormData({
+                    ...formData,
+                    fromDate,
+                    toDate: formData.toDate && formData.toDate < fromDate ? fromDate : formData.toDate,
+                  })
+                }} className="w-full p-3 border-2 border-black font-bold text-sm focus:outline-none focus:ring-2 focus:ring-secondary" required />
               </div>
               <div>
                 <label className="block font-bold mb-2 text-black uppercase text-sm tracking-wide">To Date</label>
-                <input type="date" value={formData.toDate} onChange={(e) => setFormData({...formData, toDate: e.target.value})} className="w-full p-3 border-2 border-black font-bold text-sm focus:outline-none focus:ring-2 focus:ring-secondary" required />
+                <input type="date" min={formData.fromDate || today} value={formData.toDate} onChange={(e) => setFormData({...formData, toDate: e.target.value})} className="w-full p-3 border-2 border-black font-bold text-sm focus:outline-none focus:ring-2 focus:ring-secondary" required />
               </div>
             </div>
 
